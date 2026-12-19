@@ -1,0 +1,169 @@
+---
+// Compone Resultados y experiencias y prepara los paneles de cada caso.
+import BeforeAfter from './components/BeforeAfter.astro';
+import RecommendationCard from './components/RecommendationCard.astro';
+import TreatmentIndicators from './components/TreatmentIndicators.astro';
+import TreatmentSelector from './components/TreatmentSelector.astro';
+import { TESTIMONIALS_CONTENT, TREATMENT_CASES } from './data/testimonials.data';
+
+const { title, highlight, description } = TESTIMONIALS_CONTENT;
+const [firstTreatment] = TREATMENT_CASES;
+---
+
+{firstTreatment && (
+	<section id="resultados" data-testimonials data-navbar-heading-anchor aria-labelledby="testimonials-heading" class="testimonials relative isolate bg-white py-(--testimonials-block-padding) text-ink">
+		<div class="testimonials-content relative mx-auto w-full max-w-landing px-landing-aligned">
+			<header class="testimonials-header mb-[clamp(1.15rem,1.8vw,1.75rem)] text-center">
+				<h2 id="testimonials-heading" data-testimonials-intro class="section-heading">
+					{title} <em class="text-sky-deep">{highlight}</em>
+				</h2>
+				<p data-testimonials-intro class="testimonials-description mx-auto mt-3 max-w-[86ch] text-[clamp(.95rem,1.5vw,1.3rem)] leading-snug text-ink/75">{description}</p>
+			</header>
+			<div data-treatment-panel class="testimonials-grid">
+				<BeforeAfter treatment={firstTreatment} index={0} />
+				<RecommendationCard treatment={firstTreatment} index={0} total={TREATMENT_CASES.length} />
+			</div>
+			{TREATMENT_CASES.map((treatment, index) => (
+				<template data-treatment-template={index}>
+					<BeforeAfter treatment={treatment} index={index} eager />
+					<RecommendationCard treatment={treatment} index={index} total={TREATMENT_CASES.length} />
+				</template>
+			))}
+			<TreatmentSelector treatments={TREATMENT_CASES} />
+			<TreatmentIndicators treatments={TREATMENT_CASES} />
+			<p data-treatment-status class="sr-only" role="status"></p>
+		</div>
+	</section>
+)}
+
+<script>
+	import { setupTestimonials } from './testimonials-interaction';
+
+	setupTestimonials();
+</script>
+
+<style>
+	[data-treatment-panel] > :global(*) {
+		opacity: var(--treatment-opacity, 1);
+	}
+
+	.testimonials {
+		--testimonials-block-padding: clamp(1.5rem, 2.2vw, 2.25rem);
+		overflow: clip;
+		background: linear-gradient(180deg, white, #f2f8fb 32%, #f4f9fb 84%, white);
+	}
+
+	.testimonials::before,
+	.testimonials::after {
+		position: absolute;
+		z-index: -1;
+		width: min(36vw, 31rem);
+		height: clamp(10rem, 19vw, 17rem);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--color-accent) 38%, transparent);
+		content: '';
+		pointer-events: none;
+	}
+
+	@media (width >= 48rem) {
+		.testimonials-grid {
+			display: grid;
+			align-items: stretch;
+			gap: 1rem;
+		}
+	}
+
+	@media (width >= 64rem) {
+		.testimonials {
+			--results-content-inset: max(0px, calc(var(--desktop-navbar-height, 5.5rem) + .5rem - var(--testimonials-block-padding)));
+			--results-bottom-padding: clamp(.75rem, 3svh, 2.25rem);
+			display: flex;
+			flex-direction: column;
+			min-block-size: 100svh;
+			padding-block-end: var(--results-bottom-padding);
+		}
+
+		/* Mantiene el espacio inferior de la composición de escritorio. */
+		.testimonials-content {
+			display: flex;
+			flex-direction: column;
+			min-block-size: max(0px, calc(100svh - var(--testimonials-block-padding) - var(--results-bottom-padding) - var(--results-content-inset)));
+		}
+
+		/* La fila principal crece con el espacio disponible y admite la altura que requiere el texto. */
+		.testimonials-grid {
+			flex: 1 0 auto;
+			grid-template-columns: minmax(0, 1.83fr) minmax(0, 1fr);
+			gap: 1.5rem;
+		}
+	}
+
+	@media (width >= 64rem) and (height < 45rem) {
+		.testimonials-header {
+			margin-block-end: clamp(.5rem, 2svh, 1.25rem);
+		}
+
+		.testimonials-description {
+			margin-block-start: clamp(.375rem, 1.2svh, .75rem);
+		}
+	}
+
+	.testimonials::before {
+		top: -9rem;
+		left: -11rem;
+		rotate: -32deg;
+	}
+
+	.testimonials::after {
+		right: -9rem;
+		bottom: -10rem;
+		rotate: -35deg;
+	}
+
+	@media (width < 48rem) {
+		.testimonials {
+			--testimonials-gap: clamp(.375rem, 1.05svh, .75rem);
+			--testimonials-gutter: clamp(.75rem, 4.615vw, 2rem);
+			display: flex;
+			flex-direction: column;
+			min-block-size: 100svh;
+			padding-block: 0 var(--testimonials-gap);
+			background: radial-gradient(ellipse at center, color-mix(in srgb, var(--color-sky-light) 60%, white), #f4f9fb 92%);
+			touch-action: pan-y pinch-zoom;
+		}
+
+		.testimonials::before,
+		.testimonials::after {
+			display: none;
+		}
+
+		/* El comparador recibe el espacio libre mientras los textos conservan su altura natural. */
+		.testimonials-content,
+		[data-treatment-panel] {
+			display: flex;
+			flex: 1 0 auto;
+			flex-direction: column;
+			gap: var(--testimonials-gap);
+			min-inline-size: 0;
+		}
+
+		.testimonials-content {
+			padding-inline: var(--testimonials-gutter);
+		}
+
+		[data-treatment-panel] > :global(*) {
+			translate: var(--treatment-offset, 0px) 0;
+		}
+
+		.testimonials-header {
+			margin-block-end: 0;
+			padding-inline: max(0px, var(--landing-aligned-gutter, var(--spacing-landing-gutter)) - var(--testimonials-gutter));
+		}
+
+		.testimonials-description {
+			margin-block-start: clamp(.25rem, .85svh, .5rem);
+			font-size: clamp(.875rem, 2.05svh, .95rem);
+			line-height: 1.3;
+		}
+	}
+</style>

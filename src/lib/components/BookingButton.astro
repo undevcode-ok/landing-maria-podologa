@@ -1,0 +1,33 @@
+---
+// Comparte las variantes del botón de reserva mientras se confirma su destino.
+import { CONTACT_DETAILS } from '@/lib/constants/contact-details';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons/faArrowRight';
+import { faCalendarDays } from '@fortawesome/free-regular-svg-icons/faCalendarDays';
+import FontAwesomeIcon from './FontAwesomeIcon.astro';
+
+interface Props {
+	variant?: 'primary' | 'light';
+	href?: string | null;
+	label?: string;
+}
+
+const { variant = 'primary', href = CONTACT_DETAILS.bookingUrl, label = 'Reservá tu turno' } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+	{...(href ? { href } : { type: 'button', disabled: true, title: 'Reserva aún no disponible' })}
+	class:list={[
+		'inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full font-semibold',
+		href && 'transition-shadow hover:shadow-[0_0_0_3px_rgb(198_230_246/.55)] motion-reduce:transition-none',
+		variant === 'primary'
+			? 'min-h-14 bg-ink px-5 text-white shadow-[0_6px_18px_rgb(11_23_36/.24)] lg:min-h-16 lg:gap-4 lg:px-10 lg:text-[1.35rem]'
+			: 'bg-white px-4 text-sm text-ink lg:min-h-[3.25rem] xl:px-6 xl:text-lg',
+	]}
+>
+	<slot>
+		<FontAwesomeIcon icon={faCalendarDays} class="size-5 shrink-0 xl:size-6" />
+		{label}
+		{variant === 'primary' && <FontAwesomeIcon icon={faArrowRight} class="hidden size-6 shrink-0 lg:block" />}
+	</slot>
+</Tag>

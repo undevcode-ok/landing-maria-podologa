@@ -1,0 +1,33 @@
+---
+// Sitúa las flechas a media altura del carrusel y deja libre el gesto entre ellas.
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons/faChevronLeft';
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons/faChevronRight';
+---
+
+<div data-services-controls hidden class="max-md:hidden">
+	<div class="pointer-events-none absolute inset-x-2 top-1/2 z-10 flex -translate-y-1/2 justify-between sm:inset-x-4">
+		<button type="button" data-services-prev aria-controls="services-viewport" aria-label="Servicio anterior" aria-disabled="true" class="control grid size-11 place-items-center rounded-full border border-white/40 bg-black text-white shadow-sm">
+			<FontAwesomeIcon icon={faChevronLeft} class="size-5" />
+		</button>
+		<button type="button" data-services-next aria-controls="services-viewport" aria-label="Servicio siguiente" aria-disabled="false" class="control grid size-11 place-items-center rounded-full border border-white/40 bg-black text-white shadow-sm">
+			<FontAwesomeIcon icon={faChevronRight} class="size-5" />
+		</button>
+	</div>
+</div>
+
+<style>
+	.control {
+		pointer-events: auto;
+		cursor: pointer;
+	}
+
+	.control[aria-disabled='true'] {
+		cursor: default;
+		opacity: .32;
+	}
+
+	.control:focus-visible {
+		outline-color: var(--color-ink);
+	}
+</style>

@@ -1,0 +1,158 @@
+---
+// Presenta la valoración, el testimonio y la información del tratamiento.
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faStar } from '@fortawesome/free-solid-svg-icons/faStar';
+import CasePicture from './CasePicture.astro';
+import { TESTIMONIALS_CONTENT } from '../data/testimonials.data';
+import type { TreatmentCase } from '../types/testimonials.types';
+
+interface Props {
+	treatment: TreatmentCase;
+	index: number;
+	total: number;
+}
+
+const { treatment, index, total } = Astro.props;
+const { patient } = treatment;
+const labels = TESTIMONIALS_CONTENT.labels;
+const stars = patient.rating === null ? null : Math.max(0, Math.min(5, Math.round(patient.rating)));
+const initials = patient.name.trim().split(/\s+/).slice(0, 2).map((name) => name.charAt(0)).join('').toUpperCase();
+const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+---
+
+<article class="recommendation flex min-w-0 flex-col justify-center rounded-[1.75rem] bg-white p-[clamp(1.3rem,2.7vw,2.9rem)] shadow-[0_12px_30px_#37678518] sm:rounded-[2rem]">
+	<div class="recommendation-rating flex flex-wrap items-center gap-x-3 gap-y-1">
+		<div class="recommendation-stars flex gap-1 text-amber-500" aria-hidden="true">
+			{Array.from({ length: 5 }, (_, index) => (
+				<FontAwesomeIcon icon={faStar} class="size-6 sm:size-7" outline={stars === null || index >= stars} />
+			))}
+		</div>
+		{stars === null ? <span class="recommendation-rating-pending text-xs font-medium text-sky-deep">{labels.ratingPending}</span> : <span class="sr-only">{stars} de 5 estrellas</span>}
+	</div>
+	<div class="recommendation-quote relative mt-5 min-h-[4rem] ps-5 text-[clamp(1rem,1.65vw,1.5rem)] leading-snug wrap-anywhere sm:ps-7">
+		<span aria-hidden="true" class="absolute -top-1 left-0 font-serif text-5xl leading-none text-sky-light">“</span>
+		{patient.comment ? <blockquote class="inline">{patient.comment}</blockquote> : <p class="inline text-sky-deep">{labels.commentPending}</p>}
+		<span aria-hidden="true" class="ms-1 align-middle font-serif text-4xl leading-none text-sky-light">”</span>
+	</div>
+	<div class="recommendation-patient mt-5 flex items-start gap-3 sm:mt-7 sm:gap-4">
+		<div class="recommendation-avatar relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-accent/70 font-semibold text-sky-deep sm:size-14">
+			{!patient.avatar && initials ? <span aria-hidden="true">{initials}</span> : <CasePicture picture={patient.avatar} variant="avatar" />}
+		</div>
+		<div class="recommendation-identity min-w-0 flex-1 wrap-anywhere">
+			<p class="recommendation-name border-b border-sky-light pb-2 text-lg font-semibold sm:text-xl">{patient.name || labels.patientPending}</p>
+			<p class="recommendation-treatment mt-2 text-sm text-sky-deep max-md:hidden sm:text-base"><strong class="font-semibold text-ink">{labels.treatment}:</strong> {treatment.title}</p>
+		</div>
+	</div>
+	<span aria-hidden="true" class="recommendation-position self-start text-[clamp(.625rem,1.4svh,.8125rem)] whitespace-nowrap text-sky-deep tabular-nums md:hidden">{position}</span>
+</article>
+
+<style>
+	@media (width >= 64rem) and (height < 48rem) {
+		.recommendation {
+			padding-block: clamp(.625rem, 2.3svh, 1.3rem);
+			padding-inline: clamp(1rem, 1.6vw, 1.75rem);
+		}
+
+		.recommendation-quote,
+		.recommendation-patient {
+			margin-block-start: clamp(.375rem, 1.25svh, .875rem);
+		}
+
+		.recommendation-quote {
+			min-block-size: 0;
+		}
+
+		.recommendation-avatar {
+			width: clamp(2.125rem, 8svh, 3.5rem);
+			height: auto;
+			aspect-ratio: 1;
+		}
+
+		.recommendation-name {
+			padding-block-end: .25rem;
+		}
+
+		.recommendation-treatment {
+			margin-block-start: .25rem;
+		}
+	}
+
+	@media (width < 48rem) {
+		.recommendation {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			align-items: center;
+			gap: .125rem clamp(.5rem, 3vw, .875rem);
+			padding: clamp(.625rem, 1.5svh, .9375rem);
+			border-radius: 1.25rem;
+		}
+
+		/* Comparte el avatar y la valoración con escritorio y los reúne en la cabecera mobile. */
+		.recommendation-rating,
+		.recommendation-patient,
+		.recommendation-identity {
+			display: contents;
+		}
+
+		.recommendation-avatar {
+			grid-area: 1 / 1 / 3 / 2;
+			width: clamp(2rem, 4.5svh, 2.625rem);
+			height: auto;
+			aspect-ratio: 1;
+		}
+
+		.recommendation-name {
+			grid-area: 1 / 2;
+			padding: 0;
+			border: 0;
+			font-size: clamp(.9375rem, 1.85svh, 1.125rem);
+			line-height: 1.2;
+			overflow-wrap: anywhere;
+		}
+
+		.recommendation-position {
+			grid-area: 1 / 3;
+		}
+
+		.recommendation-stars {
+			grid-area: 2 / 2 / 3 / -1;
+		}
+
+		.recommendation-stars > :global(svg) {
+			width: clamp(.625rem, 1.45svh, .9375rem);
+			height: auto;
+		}
+
+		.recommendation-rating-pending {
+			grid-area: 3 / 2 / 4 / -1;
+		}
+
+		.recommendation-quote {
+			grid-area: 4 / 1 / 5 / -1;
+			margin-block-start: clamp(.375rem, 1.1svh, .875rem);
+			min-height: 0;
+			padding-inline-start: 0;
+			font-size: clamp(.875rem, 1.75svh, 1rem);
+			line-height: 1.33;
+			quotes: '“' '”';
+		}
+
+		.recommendation-quote > span {
+			display: none;
+		}
+
+		.recommendation-quote > blockquote::before {
+			content: open-quote;
+		}
+
+		.recommendation-quote > blockquote::after {
+			content: close-quote;
+		}
+	}
+
+	@media (width < 48rem) and (height < 40rem) {
+		.recommendation {
+			padding-block: .625rem;
+		}
+	}
+</style>

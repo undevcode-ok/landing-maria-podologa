@@ -1,0 +1,53 @@
+---
+// Aplica reflejos cromados al monograma original para simular un trazo tubular.
+import { BRAND_MONOGRAM_PATH } from '@/lib/constants/brand-mark';
+---
+
+<div class="pointer-events-none absolute top-[calc(-1*var(--about-mark-overhang))] left-1/2 z-10 w-(--about-mark-width) -translate-x-1/2" aria-hidden="true">
+	<svg
+		data-about-monogram
+		viewBox="12 10 77 75"
+		fill="none"
+		class="about-monogram block w-full overflow-visible"
+	>
+		<defs>
+			<path id="about-chrome-trace" d={BRAND_MONOGRAM_PATH} />
+			<linearGradient id="about-chrome-body" x1="15" y1="21" x2="74" y2="81" gradientUnits="userSpaceOnUse">
+				<stop offset="0" stop-color="#3d4958" />
+				<stop offset=".26" stop-color="#919dab" />
+				<stop offset=".43" stop-color="#e6edf6" />
+				<stop offset=".57" stop-color="#8793a7" />
+				<stop offset=".73" stop-color="#c6cfde" />
+				<stop offset="1" stop-color="#59677d" />
+			</linearGradient>
+			<linearGradient id="about-chrome-glint" x1="72" y1="13" x2="44" y2="79" gradientUnits="userSpaceOnUse">
+				<stop offset="0" stop-color="#fff" />
+				<stop offset=".32" stop-color="#fff" stop-opacity=".65" />
+				<stop offset=".51" stop-color="#fff" />
+				<stop offset=".72" stop-color="#fff" stop-opacity=".32" />
+				<stop offset=".92" stop-color="#fff" stop-opacity=".92" />
+				<stop offset="1" stop-color="#e5effe" stop-opacity=".65" />
+			</linearGradient>
+			<filter id="about-chrome-specular" x="-12%" y="-12%" width="124%" height="124%">
+				<feGaussianBlur in="SourceAlpha" stdDeviation=".62" result="tube" />
+				<feSpecularLighting in="tube" surfaceScale="3" specularConstant=".85" specularExponent="14" lighting-color="#fff" result="reflection">
+					<feDistantLight azimuth="232" elevation="43" />
+				</feSpecularLighting>
+				<feComposite in="reflection" in2="SourceAlpha" operator="in" result="bloom" />
+				<feBlend in="SourceGraphic" in2="bloom" mode="screen" />
+			</filter>
+		</defs>
+		<g stroke-linecap="round" stroke-linejoin="round">
+			<use href="#about-chrome-trace" stroke="#445064" stroke-width="2.25" />
+			<use href="#about-chrome-trace" stroke="url(#about-chrome-body)" stroke-width="1.88" filter="url(#about-chrome-specular)" />
+			<use href="#about-chrome-trace" stroke="url(#about-chrome-glint)" stroke-width=".56" transform="translate(-.24 -.24)" />
+		</g>
+	</svg>
+</div>
+
+<style>
+	.about-monogram {
+		filter: drop-shadow(.02em .19em .14em rgb(28 48 75 / .34))
+			drop-shadow(.09em .52em .45em rgb(37 70 112 / .22));
+	}
+</style>

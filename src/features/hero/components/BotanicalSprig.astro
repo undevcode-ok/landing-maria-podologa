@@ -1,0 +1,40 @@
+---
+// Dibuja una rama ornamental de línea fina mediante CSS.
+---
+
+<span class="sprig" aria-hidden="true">
+	{Array.from({ length: 5 }, () => <span></span>)}
+</span>
+
+<style>
+	.sprig {
+		position: relative;
+		display: block;
+		width: 1px;
+		height: 4.5rem;
+		background: currentColor;
+		transform: rotate(34deg);
+	}
+
+	.sprig > span {
+		position: absolute;
+		top: calc(var(--position) * 0.72rem + 0.12rem);
+		left: 0;
+		width: 0.75rem;
+		height: 0.4rem;
+		border: 1px solid currentColor;
+		border-radius: 90% 0;
+		transform: rotate(-31deg);
+		transform-origin: left center;
+	}
+
+	.sprig > span:nth-child(1) { --position: 0; }
+	.sprig > span:nth-child(2) { --position: 1; }
+	.sprig > span:nth-child(3) { --position: 2; }
+	.sprig > span:nth-child(4) { --position: 3; }
+	.sprig > span:nth-child(5) { --position: 4; }
+
+	.sprig > span:nth-child(even) {
+		transform: scaleX(-1) rotate(-31deg);
+	}
+</style>

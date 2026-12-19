@@ -1,0 +1,45 @@
+---
+// Dibuja los indicadores seleccionables y la indicación de gesto para Resultados en mobile.
+import { TESTIMONIALS_CONTENT } from '../data/testimonials.data';
+import type { TreatmentCase } from '../types/testimonials.types';
+
+interface Props {
+	treatments: readonly TreatmentCase[];
+}
+
+const { treatments } = Astro.props;
+const { selector, swipeHint } = TESTIMONIALS_CONTENT.labels;
+---
+
+{treatments.length > 1 && (
+	<div data-treatment-indicators hidden class="text-center text-sky-deep md:hidden">
+		<div role="group" aria-label={selector} class="flex flex-wrap justify-center gap-x-1">
+			{treatments.map((treatment, index) => (
+				<button type="button" data-treatment-indicator={index} aria-label={treatment.title} aria-pressed={index === 0}
+					class="indicator grid size-6 cursor-pointer place-items-center rounded-full focus-visible:outline-sky-deep"></button>
+			))}
+		</div>
+		<p class="text-[clamp(.75rem,1.55svh,.875rem)] leading-tight">{swipeHint}</p>
+	</div>
+)}
+
+<style>
+	.indicator::before {
+		width: .4375rem;
+		height: .4375rem;
+		border-radius: 999px;
+		background: var(--color-sky-mid);
+		content: '';
+	}
+
+	.indicator[aria-pressed='true']::before {
+		width: 100%;
+		background: var(--color-sky-deep);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.indicator::before {
+			transition: width .22s ease, background-color .22s ease;
+		}
+	}
+</style>

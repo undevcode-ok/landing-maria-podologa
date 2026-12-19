@@ -1,0 +1,23 @@
+---
+// Presenta cada acción como enlace cuando dispone de un destino confirmado.
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faCalendarDays } from '@fortawesome/free-regular-svg-icons/faCalendarDays';
+interface Props {
+	label: string;
+	href: string | null;
+}
+
+const { label, href } = Astro.props;
+const Action = href ? 'a' : 'button';
+---
+
+<Action
+	{...(href ? { href } : { type: 'button', disabled: true })}
+	class:list={[
+		'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink px-4 py-2.5 text-center text-sm leading-snug font-semibold text-white max-md:min-h-[clamp(2.25rem,10vw,3rem)] max-md:px-2 max-md:py-1.5 max-md:text-[clamp(.875rem,4.1vw,1.25rem)] max-md:font-bold',
+		href ? 'hover:bg-sky-deep focus-visible:outline-ink motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0' : 'cursor-default',
+	]}
+>
+	<FontAwesomeIcon icon={faCalendarDays} class="size-4 shrink-0 max-md:hidden" />
+	{label}
+</Action>

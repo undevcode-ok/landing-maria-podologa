@@ -1,0 +1,46 @@
+/* Centraliza la paleta, la tipografía y los márgenes de la landing. */
+@import 'tailwindcss';
+
+@theme {
+	--color-sky-deep: #376785;
+	--color-sky-mid: #76a5be;
+	--color-sky-light: #c8dce8;
+	--color-accent: #c6e6f6;
+	--color-ink: #0b1724;
+	--font-functional: system-ui, sans-serif;
+	--spacing-landing-header: clamp(5rem, 8vw, 8.5rem);
+	--spacing-landing-gutter: clamp(1.25rem, 6.8vw, 7rem);
+	--container-landing: 104rem;
+}
+
+@utility px-landing-aligned {
+	padding-inline: var(--landing-aligned-gutter, var(--spacing-landing-gutter));
+}
+
+@utility section-heading {
+	text-align: center;
+	font-size: clamp(2rem, 4vw, 3.8rem);
+	line-height: 1.06;
+	font-weight: 600;
+	letter-spacing: -.045em;
+
+	&::before {
+		display: block;
+		width: clamp(2.5rem, 5vw, 4.75rem);
+		height: .32rem;
+		margin: 0 auto .85rem;
+		border-radius: 999px;
+		background: var(--color-sky-mid);
+		content: '';
+	}
+}
+
+@layer base {
+	body {
+		@apply bg-sky-deep font-functional text-white antialiased;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-4 outline-white;
+	}
+}

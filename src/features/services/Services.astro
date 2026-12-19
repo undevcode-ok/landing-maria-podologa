@@ -1,0 +1,111 @@
+---
+// Compone la sección Servicios y encierra el desplazamiento en su propia fila.
+import ServiceCard from './components/ServiceCard.astro';
+import ServicesControls from './components/ServicesControls.astro';
+import { SERVICES, SERVICES_TITLE } from './data/services.data';
+
+const orderedServices = [...SERVICES].sort((first, second) => first.order - second.order);
+---
+
+<section id="servicios" data-services data-navbar-heading-anchor aria-labelledby="services-heading" tabindex="-1" class="services bg-white pb-16 text-ink max-md:flex max-md:min-h-svh max-md:flex-col sm:pb-20 md:pt-4 lg:pb-24">
+	<div class="mx-auto w-full max-w-landing max-md:flex max-md:flex-1 max-md:flex-col">
+		<h2 id="services-heading" class="section-heading mb-5 text-sky-deep italic lg:mb-8">{SERVICES_TITLE}</h2>
+		{orderedServices.length > 0 && (
+			<div class="services-carousel relative min-w-0">
+				<div id="services-viewport" data-services-viewport tabindex="0" class="services-viewport overflow-x-auto">
+					<ul data-services-track class="services-track relative mx-auto my-0 flex w-max list-none items-center px-landing-gutter pt-2 pb-5 lg:px-0" role="list">
+						{orderedServices.map((service, index) => <ServiceCard service={service} index={index} />)}
+					</ul>
+				</div>
+				<ServicesControls />
+			</div>
+		)}
+	</div>
+</section>
+
+<script>
+	import { setupServicesCarousel } from './services-carousel';
+
+	setupServicesCarousel();
+</script>
+
+<style>
+	#services-heading {
+		padding-inline: var(--services-heading-inset, var(--spacing-landing-gutter));
+	}
+
+	.services-carousel {
+		container-type: inline-size;
+	}
+
+	.services-viewport {
+		--service-gap: clamp(.875rem, 1.8cqi, 1.5rem);
+		--service-base-width: calc((100cqi - var(--spacing-landing-gutter) - var(--service-gap) - 2rem) / 1.1);
+		--service-width: calc(var(--service-base-width) * .8);
+		--service-height: clamp(21rem, calc(var(--service-width) * 1.5 + 1rem), 36rem);
+		overflow-anchor: none;
+		overscroll-behavior-x: contain;
+	}
+
+	.services-viewport[data-enhanced] {
+		scrollbar-width: none;
+	}
+
+	.services-viewport[data-enhanced]:not([data-overflowing]) .services-track {
+		padding-inline: 0;
+	}
+
+	.services-viewport:focus-visible {
+		outline: 2px solid var(--color-ink);
+		outline-offset: -2px;
+	}
+
+	.services-track {
+		gap: var(--service-gap);
+		min-height: calc(var(--service-height) * 1.1 + 1.75rem);
+	}
+
+	@media (min-width: 40rem) {
+		.services-viewport {
+			--service-base-width: calc((100cqi - var(--spacing-landing-gutter) - 2 * var(--service-gap)) / 2.24);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.services-viewport {
+			--service-base-width: calc((100cqi - var(--spacing-landing-gutter) - 3 * var(--service-gap)) / 3.28);
+		}
+	}
+
+	@media (width < 48rem) {
+		.services {
+			padding-block-end: clamp(1rem, 3svh, 2rem);
+		}
+
+		#services-heading {
+			margin-bottom: clamp(.375rem, 1.4svh, 1rem);
+		}
+
+		.services-carousel {
+			display: flex;
+			flex: 1;
+		}
+
+		.services-viewport {
+			/* Cada tarjeta y sus dos márgenes suman el ancho de una página del carrusel. */
+			--service-gap: calc(2 * var(--spacing-landing-gutter));
+			--service-width: calc(100cqi - var(--service-gap));
+			display: flex;
+			width: 100%;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+		}
+
+		.services-track {
+			flex: none;
+			align-items: stretch;
+			min-height: 0;
+			padding-block: .875rem 1.375rem;
+		}
+	}
+</style>

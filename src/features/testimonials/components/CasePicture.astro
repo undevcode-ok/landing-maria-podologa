@@ -1,0 +1,63 @@
+---
+// Renderiza una imagen optimizada o un marcador gráfico identificado como provisional.
+import { Image } from 'astro:assets';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faUser } from '@fortawesome/free-solid-svg-icons/faUser';
+import { TESTIMONIALS_CONTENT } from '../data/testimonials.data';
+import type { CaseImage } from '../types/testimonials.types';
+
+interface Props {
+	picture: CaseImage | null;
+	variant: 'before' | 'after' | 'thumbnail' | 'avatar';
+	caseIndex?: number;
+	eager?: boolean;
+}
+
+const { picture, variant, caseIndex = 0, eager = false } = Astro.props;
+const isComparison = variant === 'before' || variant === 'after';
+const { imagePending, provisionalPhotos } = TESTIMONIALS_CONTENT.labels;
+const alt = picture?.provisional ? `${provisionalPhotos}. ${picture.alt}` : picture?.alt;
+const imageClass = 'absolute inset-0 size-full object-cover';
+---
+
+{picture ? typeof picture.src === 'string' ? (
+	<img src={picture.src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" class={imageClass} />
+) : (
+	<Image
+		src={picture.src}
+		alt={alt ?? ''}
+		width={Math.min(picture.src.width, isComparison ? 1200 : 240)}
+		loading={eager ? 'eager' : 'lazy'}
+		class={imageClass}
+	/>
+) : variant === 'avatar' ? (
+	<FontAwesomeIcon icon={faUser} class="size-7" />
+) : (
+	<div class="placeholder absolute inset-0 grid place-items-center" data-variant={variant} style={`--case-hue: ${202 - caseIndex % 3 * 12}deg`}>
+		<span class="placeholder-shape" aria-hidden="true"></span>
+		<span class="sr-only">{imagePending}</span>
+	</div>
+)}
+
+<style>
+	.placeholder {
+		background: linear-gradient(145deg, hsl(var(--case-hue) 48% 94%), hsl(var(--case-hue) 45% 82%));
+	}
+
+	.placeholder[data-variant='before'] {
+		background:
+			repeating-linear-gradient(145deg, transparent 0 14px, #fff5 14px 15px),
+			linear-gradient(145deg, hsl(var(--case-hue) 33% 91%), hsl(var(--case-hue) 35% 76%));
+	}
+
+	.placeholder-shape {
+		position: absolute;
+		width: 55%;
+		height: 66%;
+		border: 1px solid #fffa;
+		border-radius: 45% 55% 52% 48%;
+		rotate: -18deg;
+		background: #ffffff40;
+		box-shadow: 0 0 0 .7rem #ffffff24, 0 0 0 1.4rem #ffffff20;
+	}
+</style>

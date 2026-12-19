@@ -1,0 +1,35 @@
+---
+// Reúne las atribuciones de todos los tratamientos en un desplegable junto a Resultados.
+import { TREATMENT_CASES } from '../data/testimonials.data';
+
+const creditedTreatments = TREATMENT_CASES.map(({ title, before, after, thumbnail, patient }) => {
+	// Una miniatura puede reutilizar una foto del comparador y compartir su crédito.
+	const entries = [before, after, thumbnail, patient.avatar].flatMap((image) => image?.credit
+		? [[image.credit.sourceUrl, { ...image.credit, description: image.alt }] as const]
+		: []);
+	return { title, credits: [...new Map(entries).values()] };
+}).filter(({ credits }) => credits.length > 0);
+---
+
+{creditedTreatments.length > 0 && (
+	<div class="bg-white text-ink">
+		<details class="mx-auto max-w-landing px-landing-aligned pb-4 text-sm/5 wrap-anywhere">
+			<summary class="w-fit cursor-pointer rounded-sm py-2 text-sky-deep focus-visible:outline-sky-deep">Créditos de las fotografías</summary>
+			<ul class="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{creditedTreatments.map(({ title, credits }) => (
+					<li>
+						<p class="font-semibold">{title}</p>
+						<ul class="mt-1 space-y-1">
+							{credits.map(({ author, sourceUrl, license, licenseUrl, description }) => (
+								<li>
+									<a href={sourceUrl} aria-label={description ? `${author}. ${description}` : author} class="underline underline-offset-2 focus-visible:outline-sky-deep">{author}</a>
+									{' · '}<a href={licenseUrl} class="whitespace-nowrap underline underline-offset-2 focus-visible:outline-sky-deep">{license}</a>
+								</li>
+							))}
+						</ul>
+					</li>
+				))}
+			</ul>
+		</details>
+	</div>
+)}

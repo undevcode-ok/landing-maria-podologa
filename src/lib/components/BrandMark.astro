@@ -1,0 +1,21 @@
+---
+// Comparte el círculo negro y el trazo blanco del monograma seleccionado.
+import { BRAND_MONOGRAM_PATH } from '@/lib/constants/brand-mark';
+
+interface Props {
+	label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<svg aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined} viewBox="0 0 100 100" fill="none" class="size-full">
+	<circle cx="50" cy="50" r="49" fill="#090909" />
+	<path
+		d={BRAND_MONOGRAM_PATH}
+		stroke="white"
+		stroke-width="1.22"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	/>
+</svg>

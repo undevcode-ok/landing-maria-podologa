@@ -1,0 +1,106 @@
+---
+// Presenta la superficie deslizante del diálogo móvil y reserva espacio para la barra compartida.
+import AmbientParticles from '@/lib/components/AmbientParticles.astro';
+import BookingButton from '@/lib/components/BookingButton.astro';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark';
+import { NAVBAR_DATA } from '../data/navbar.data';
+
+const { mobileLinks, booking } = NAVBAR_DATA;
+---
+
+<dialog
+	id="mobile-navigation"
+	data-mobile-navigation
+	popover="auto"
+	aria-label="Navegación móvil"
+	class="mobile-navigation fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit lg:hidden"
+>
+	<div data-mobile-navigation-surface class="mobile-navigation-surface absolute inset-0 isolate bg-sky-deep text-white">
+		<AmbientParticles variant="hero" count={40} />
+		<noscript>
+			<button type="button" popovertarget="mobile-navigation" popovertargetaction="hide" aria-label="Cerrar menú"
+				class="absolute end-[var(--spacing-landing-gutter)] top-2.5 z-10 grid size-11 cursor-pointer place-items-center rounded-full border border-current/55 sm:top-3">
+				<FontAwesomeIcon icon={faXmark} class="size-5" />
+			</button>
+		</noscript>
+
+		<div data-mobile-navigation-scroll class="mobile-navigation-scroll absolute inset-x-0 bottom-0 overflow-y-auto overscroll-contain">
+			<div class="mobile-navigation-content mx-auto flex min-h-full w-full max-w-landing flex-col gap-(--menu-gap) sm:[--menu-header-space:3rem]">
+				<nav aria-label="Secciones" class="flex flex-1 flex-col items-center justify-center">
+					<ul class="flex max-w-full flex-col items-center gap-[clamp(1.125rem,3dvh,2.5rem)] text-center">
+						{mobileLinks.map(({ label, href }) => (
+							<li>
+								<a data-navbar-link href={href} aria-current={href === '#inicio' ? 'location' : undefined}
+									class="mobile-navigation-link relative inline-flex min-h-12 max-w-full items-center justify-center rounded-sm px-3 py-1 text-[clamp(1.875rem,7vw,3.25rem)] leading-tight font-light tracking-tight wrap-anywhere transition-colors hover:text-accent aria-[current=location]:text-accent motion-reduce:transition-none">{label}</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+
+				<div class="mobile-navigation-booking relative flex justify-center">
+					<BookingButton variant="primary" {...booking} />
+				</div>
+			</div>
+		</div>
+	</div>
+</dialog>
+
+<style>
+	@reference '../../../styles/global.css';
+
+	.mobile-navigation-surface {
+		background-image:
+			radial-gradient(ellipse at 4% 86%, color-mix(in oklab, var(--color-sky-light) 8%, transparent), transparent 53%),
+			linear-gradient(
+				153deg,
+				var(--color-sky-deep) 6%,
+				color-mix(in oklab, var(--color-sky-deep) 84%, var(--color-sky-mid)) 58%,
+				color-mix(in oklab, var(--color-sky-deep) 72%, var(--color-sky-mid))
+			);
+	}
+
+	/* El diálogo aísla el foco y el área que aún no cubre conserva su apariencia. */
+	.mobile-navigation::backdrop { display: none; }
+
+	.mobile-navigation > :global([data-navbar-bar]) {
+		@apply absolute inset-x-0 top-0 z-10;
+	}
+
+	.mobile-navigation-scroll { inset-block-start: var(--mobile-navbar-height, 0px); }
+
+	/* Conserva la distribución del panel debajo de la barra y respeta el área segura. */
+	.mobile-navigation-content {
+		--menu-gutter: var(--landing-aligned-gutter, var(--spacing-landing-gutter));
+		--menu-gap: clamp(1.5rem, 4dvh, 3rem);
+		padding-block-start: max(0px, calc(
+			max(clamp(1rem, 4dvh, 2.5rem), calc(env(safe-area-inset-top) + .75rem))
+			+ var(--menu-header-space, 2.75rem) + var(--menu-gap) - var(--mobile-navbar-height, 0px)
+		));
+		padding-block-end: max(clamp(1.25rem, 5dvh, 3rem), calc(env(safe-area-inset-bottom) + .75rem));
+		padding-inline-start: max(var(--menu-gutter), calc(env(safe-area-inset-left) + 1rem));
+		padding-inline-end: max(var(--menu-gutter), calc(env(safe-area-inset-right) + 1rem));
+	}
+
+	.mobile-navigation-link[aria-current='location']::after {
+		content: '';
+		@apply absolute bottom-0 left-1/2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_.5rem_rgb(198_230_246/.75)];
+	}
+
+	.mobile-navigation-booking::before {
+		content: '';
+		@apply pointer-events-none absolute inset-x-0 bottom-full mb-3 border-t border-accent/25;
+	}
+
+	@media (width < 64rem) {
+		:global(html:has(#mobile-navigation:is([open], :popover-open))) {
+			overflow: hidden;
+			overscroll-behavior: none;
+		}
+	}
+
+	/* ScrollTrigger puede conservar el desplazamiento suave como estilo inline. */
+	@media (width < 64rem) and (prefers-reduced-motion: reduce) {
+		:global(html) { scroll-behavior: auto !important; }
+	}
+</style>

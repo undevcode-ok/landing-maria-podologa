@@ -1,0 +1,196 @@
+---
+// Presenta la ilustración y el texto de cada tarjeta de Servicios.
+import AmbientParticles from '@/lib/components/AmbientParticles.astro';
+import ServiceIllustration from './ServiceIllustration.astro';
+import type { Service } from '../types/service.types';
+
+interface Props {
+	service: Service;
+	index: number;
+}
+
+const { service, index } = Astro.props;
+const titleId = `service-title-${service.id}`;
+const descriptionId = `service-description-${service.id}`;
+---
+
+<li data-service-card data-selected={String(index === 0)} class="service-card relative isolate flex shrink-0 flex-col gap-3 overflow-clip rounded-[2rem] border sm:gap-4">
+	<AmbientParticles variant="card" active={index === 0} />
+	<div data-service-visual class="service-visual relative w-full" aria-hidden={service.visual ? undefined : 'true'}>
+		<div class="service-scene md:contents">
+			<div aria-hidden="true" data-service-placeholder={!service.visual || undefined} class="service-backdrop"></div>
+			{service.visual && <ServiceIllustration visual={service.visual} />}
+		</div>
+	</div>
+	<div class="text-left">
+		<h3 id={titleId} class="service-title text-[clamp(1.25rem,2cqi,1.75rem)] font-semibold leading-[1.12] tracking-tight wrap-anywhere">{service.title}</h3>
+		<p id={descriptionId} class="service-description mt-3 text-[clamp(.9375rem,1.3cqi,1.0625rem)] leading-relaxed wrap-anywhere">{service.description}</p>
+	</div>
+	<button
+		type="button"
+		data-service-select
+		hidden
+		aria-labelledby={titleId}
+		aria-describedby={descriptionId}
+		aria-pressed={index === 0}
+		class="service-select absolute inset-0 cursor-pointer rounded-[inherit] focus-visible:outline-0"
+	></button>
+</li>
+
+<style>
+	.service-card {
+		--service-activation: 0;
+		--service-tint: calc(var(--service-activation) * 100%);
+		--service-scale: calc(1 + var(--service-activation) * .1);
+		--service-card-height: calc(var(--service-height) * var(--service-scale));
+		width: calc(var(--service-width) * var(--service-scale));
+		min-height: var(--service-card-height);
+		padding: clamp(1rem, 1.6cqi, 1.6rem);
+		color: color-mix(in srgb, var(--color-ink), white var(--service-tint));
+		border-color: color-mix(in srgb, #dbe4eb, #9ac3df var(--service-tint));
+		background: white;
+		box-shadow: 0 5px 18px rgb(54 99 138 / calc(.07 + var(--service-activation) * .09));
+	}
+
+	.service-card[data-selected='true'] {
+		--service-activation: 1;
+	}
+
+	.service-card::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -2;
+		/* La capa inferior conserva el contraste del texto en su nueva posición. */
+		background:
+			linear-gradient(to bottom, transparent 44%, rgb(11 23 36 / .27) 63%, rgb(11 23 36 / .61)),
+			linear-gradient(165deg, var(--color-sky-deep) 42%, var(--color-sky-mid) 76%, var(--color-sky-light));
+		opacity: var(--service-activation);
+	}
+
+	.service-description {
+		color: color-mix(in srgb, var(--color-slate-700), white var(--service-tint));
+	}
+
+	.service-visual {
+		height: calc(var(--service-card-height) * .56);
+		flex: none;
+	}
+
+	.service-backdrop {
+		position: absolute;
+		inset: 50% auto auto 50%;
+		translate: -50% -50%;
+		width: min(79%, calc(var(--service-card-height) * .49));
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: linear-gradient(145deg,
+			color-mix(in srgb, #c9e7fa, rgb(155 213 246 / .49) var(--service-tint)),
+			color-mix(in srgb, #e6f4fc, rgb(212 240 255 / .24) var(--service-tint)));
+		box-shadow: 0 0 24px rgb(146 200 235 / calc(var(--service-activation) * .3));
+	}
+
+	.service-card:has(.service-select:focus-visible) {
+		outline: 2px solid var(--color-ink);
+		outline-offset: 3px;
+	}
+
+	@media (width < 48rem) {
+		.service-card {
+			/* La selección conserva las dimensiones para que los puntos de encaje sean estables. */
+			--service-visual-inset: clamp(1rem, min(5vw, 3.7svh), 2rem);
+			--service-visual-width: calc(var(--service-width) - 2 * (var(--service-visual-inset) + 1px));
+			/* Amplía en un 15 % el ancho de referencia del recorte. */
+			--service-artwork-limit: 103.5%;
+			width: var(--service-width);
+			min-height: 0;
+			padding-block: clamp(1.125rem, calc(14svh - 4.5rem), 3.5rem);
+			padding-inline: clamp(1rem, 6.2vw, 1.5rem);
+			gap: clamp(.625rem, 1.6svh, 1.125rem);
+			scroll-snap-align: center;
+			scroll-snap-stop: always;
+		}
+
+		.service-title {
+			font-size: clamp(1.75rem, min(9vw, 5.25svh), 2rem);
+		}
+
+		.service-description {
+			margin-top: clamp(1.125rem, 2.65svh, 1.5rem);
+			font-size: clamp(1.25rem, 5.35vw, 1.375rem);
+			line-height: 1.5;
+		}
+
+		.service-visual {
+			/* La ilustración aprovecha el espacio que deja el texto al pie de la tarjeta. */
+			container-type: size;
+			flex: 1 1 auto;
+			align-self: center;
+			width: var(--service-visual-width);
+			height: auto;
+			min-height: clamp(5rem, 16svh, 8rem);
+		}
+
+		.service-scene {
+			/* Eleva el conjunto solo cuando sobra altura por debajo del recorte. */
+			position: absolute;
+			inset: 0 0 clamp(0px, calc((100cqh - 106cqi) * .7), 5rem);
+			container-type: size;
+		}
+
+		.service-backdrop {
+			width: min(79%, 88cqh);
+		}
+	}
+
+	@media (42rem <= width < 48rem) {
+		.service-card {
+			/* Las ilustraciones más anchas necesitan más espacio vertical dentro de la tarjeta. */
+			padding-block: clamp(1rem, 3svh, 1.75rem);
+		}
+	}
+
+	@media (width < 48rem) and (height < min(calc(80vw + 20rem), 54rem)) {
+		/* Ajusta el texto y los márgenes antes de reducir el espacio de la ilustración. */
+		.service-card {
+			padding-block: clamp(.875rem, 3svh, 1.375rem);
+			padding-inline: var(--service-visual-inset);
+			gap: clamp(.375rem, 1.4svh, .75rem);
+		}
+
+		.service-title {
+			font-size: clamp(1.375rem, min(7vw, 4.85svh), 1.875rem);
+		}
+
+		.service-description {
+			margin-top: clamp(.9375rem, 2.8svh, 1.125rem);
+			font-size: clamp(1rem, min(4.7vw, 3.05svh), 1.25rem);
+		}
+	}
+
+	@media (width < 48rem) and (height < 36rem) {
+		.service-title {
+			font-size: clamp(1.375rem, min(6.4vw, 4.2svh), 1.75rem);
+		}
+
+		.service-description {
+			font-size: clamp(1rem, min(4.3vw, 2.4svh), 1.125rem);
+		}
+	}
+
+	@media (width < 22rem) and (height < 30rem) {
+		/* Mantiene el alto exterior del diseño compacto en pantallas de muy poca altura. */
+		.service-card {
+			padding: var(--service-visual-inset);
+			gap: clamp(.75rem, 2.6svh, 1.5rem);
+		}
+
+		.service-description {
+			margin-top: .75rem;
+		}
+
+		.service-visual {
+			min-height: clamp(6rem, 25svh, 9rem);
+		}
+	}
+</style>

@@ -1,0 +1,115 @@
+---
+// Compone el cierre de la landing con un mapa amplio y una tarjeta de contacto.
+import ContactCard from './components/ContactCard.astro';
+import ContactMap from './components/ContactMap.astro';
+import { CONTACT_CONTENT } from './data/contact.data';
+---
+
+<section id="contacto" data-contact data-navbar-heading-anchor aria-labelledby="contact-heading" tabindex="-1" class="bg-white text-ink max-md:flex max-md:min-h-svh max-md:flex-col md:pb-[clamp(4rem,9vw,8rem)]">
+	<div class="mx-auto w-full max-w-landing max-md:flex max-md:flex-1 max-md:flex-col">
+		<header data-contact-heading class="contact-header mx-auto w-full px-landing-aligned text-center md:mb-9 md:pt-4">
+			<h2 id="contact-heading" class="section-heading text-balance">
+				{CONTACT_CONTENT.title} <em class="text-sky-deep">{CONTACT_CONTENT.highlight}</em>
+			</h2>
+			<p class="contact-description mx-auto mt-2 max-w-[48ch] text-sm leading-snug text-ink/75 sm:text-base">{CONTACT_CONTENT.description}</p>
+		</header>
+		<div class="contact-map-stage relative isolate max-md:flex max-md:flex-1 max-md:flex-col md:mx-[clamp(1rem,4.5vw,4.5rem)] md:before:pointer-events-none md:before:absolute md:before:inset-0 md:before:-z-10 md:before:rounded-[2rem] md:before:bg-linear-to-br md:before:from-accent/75 md:before:via-sky-light/50 md:before:to-transparent md:before:blur-2xl">
+			<div data-contact-card-position class="contact-card-position pointer-events-none absolute z-10 md:top-[clamp(1rem,2.5vw,1.5rem)] md:left-[clamp(1rem,2.5vw,1.5rem)] md:w-[min(43%,23rem)] lg:w-[min(38%,23rem)]">
+				<details data-contact-help class="contact-help pointer-events-auto absolute right-0 md:hidden">
+					<summary aria-label={CONTACT_CONTENT.map.help} class="contact-help-button grid cursor-pointer list-none place-items-center rounded-full bg-white text-sky-deep shadow-sm focus-visible:outline-sky-deep">
+						<span aria-hidden="true">?</span>
+					</summary>
+					<div class="absolute right-0 bottom-[calc(100%+.5rem)] w-[min(15rem,82vw)] rounded-2xl border border-sky-light bg-white px-3.5 py-3 text-sm leading-snug text-ink shadow-md">
+						<p>{CONTACT_CONTENT.map.legend.mobileHint}</p>
+						<p class="mt-1 text-ink/70">{CONTACT_CONTENT.map.touchHint}.</p>
+					</div>
+				</details>
+				<ContactCard />
+			</div>
+			<ContactMap />
+		</div>
+	</div>
+</section>
+
+<script>
+	import { animateContact } from './animations/contact.animation';
+	import { setupContactMap } from './contact-map-loader';
+
+	animateContact();
+	setupContactMap();
+</script>
+
+<style>
+	@media (width < 48rem) {
+		.contact-header {
+			padding-block-start: clamp(.5rem, 2.65vw, .875rem);
+			margin-block-end: clamp(.625rem, 3.6vw, 1rem);
+		}
+
+		.section-heading {
+			font-size: clamp(1.625rem, 7.3vw, 2rem);
+			font-weight: 700;
+		}
+
+		.section-heading::before {
+			margin-block-end: .6rem;
+			height: .27rem;
+		}
+
+		.contact-description {
+			margin-block-start: clamp(.375rem, 1.6vw, .5rem);
+			font-size: clamp(.75rem, 3.25vw, .9rem);
+			line-height: 1.36;
+		}
+
+		.contact-map-stage {
+			/* Proporciones de reference/contact-mobile.png, medidas sobre sus 1080 px de ancho. */
+			--contact-map-gutter: clamp(.75rem, 4.444vw, 2rem);
+			--contact-control-gap: clamp(.625rem, 3.61vw, 1.5rem);
+			--contact-filter-top: clamp(.625rem, 3.889vw, 1.75rem);
+			--contact-filter-height: clamp(3rem, 16.39vw, 6rem);
+			--contact-booking-bottom: clamp(1.75rem, 8.61vw, 3.5rem);
+			--contact-map-min-height: 25rem;
+		}
+
+		.contact-card-position {
+			inset-inline: var(--contact-map-gutter);
+			inset-block-end: var(--contact-booking-bottom);
+		}
+
+		.contact-help {
+			inset-block-end: calc(100% + var(--contact-control-gap));
+		}
+
+		.contact-help-button {
+			width: clamp(2.25rem, 11.11vw, 3.5rem);
+			aspect-ratio: 1;
+			font-size: clamp(1.375rem, 6.4vw, 2rem);
+			font-weight: 700;
+			line-height: 1;
+		}
+
+		.contact-help-button::-webkit-details-marker {
+			display: none;
+		}
+	}
+
+	@media (width < 48rem) and (height < 34rem) {
+		/* Conserva el orden de la referencia con márgenes reducidos en pantallas bajas. */
+		.contact-header {
+			padding-block-start: .25rem;
+			margin-block-end: .5rem;
+		}
+
+		.contact-map-stage {
+			--contact-control-gap: .5rem;
+			--contact-filter-height: clamp(2.625rem, 13.5vw, 3.25rem);
+			--contact-booking-bottom: clamp(1.75rem, 7.9vw, 2.75rem);
+			--contact-map-min-height: 23rem;
+		}
+
+		.contact-help-button {
+			width: clamp(2.125rem, 10vw, 3rem);
+		}
+	}
+</style>

@@ -1,0 +1,87 @@
+---
+// Presenta la barra y compone las variantes de navegación según el ancho.
+import BookingButton from '@/lib/components/BookingButton.astro';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faBars } from '@fortawesome/free-solid-svg-icons/faBars';
+import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark';
+import MobileNavigation from './components/MobileNavigation.astro';
+import NavbarMark from './components/NavbarMark.astro';
+import { NAVBAR_DATA } from './data/navbar.data';
+
+const { title, links, booking } = NAVBAR_DATA;
+---
+
+<button type="button" data-navbar-focus tabindex="-1" class="sr-only !fixed top-0">Mostrar navegación principal</button>
+<header data-navbar>
+	<div data-navbar-bar class="mx-auto grid w-full max-w-landing grid-cols-[1fr_auto] items-center gap-4 px-landing-aligned py-2.5 sm:py-3 lg:grid-cols-[1fr_auto_1fr] lg:py-3.5">
+		<a href="#inicio" class="inline-flex min-h-11 w-fit items-center gap-2.5 font-semibold tracking-tight max-lg:min-w-0 max-lg:max-w-full max-lg:text-[clamp(1.0625rem,4.4vw,1.125rem)] max-lg:leading-tight sm:gap-3 lg:text-[clamp(1rem,1.55vw,1.65rem)]">
+			<span class="size-12 shrink-0 lg:size-[60px]">
+				<NavbarMark />
+			</span>
+			<span aria-hidden="true" class="hidden h-8 w-px bg-current opacity-50 xl:block"></span>
+			<span class="max-lg:text-balance max-lg:wrap-anywhere">{title}</span>
+		</a>
+
+		<nav aria-label="Navegación principal" class="desktop-navigation hidden items-center text-[clamp(.9rem,1.2vw,1.25rem)] font-medium lg:flex">
+			{links.map(({ label, href }) => (
+				<a data-navbar-link href={href} aria-current={href === '#inicio' ? 'location' : undefined}
+					class="relative inline-flex min-h-11 items-center aria-[current=location]:after:absolute aria-[current=location]:after:inset-x-0 aria-[current=location]:after:top-full aria-[current=location]:after:h-[3px] aria-[current=location]:after:rounded-full aria-[current=location]:after:bg-current">{label}</a>
+			))}
+		</nav>
+
+		<div class="hidden justify-self-end lg:block"><BookingButton variant="light" {...booking} /></div>
+
+		<div class="relative lg:hidden">
+			<button type="button" data-mobile-navigation-trigger popovertarget="mobile-navigation"
+				aria-controls="mobile-navigation" aria-haspopup="dialog" aria-label="Menú de navegación"
+				class="group grid size-11 cursor-pointer appearance-none place-items-center rounded-full border border-current/55 bg-transparent">
+				<FontAwesomeIcon icon={faBars} class="size-5 group-aria-expanded:hidden" />
+				<FontAwesomeIcon icon={faXmark} class="hidden size-5 group-aria-expanded:block" />
+			</button>
+		</div>
+	</div>
+	<MobileNavigation />
+</header>
+
+<style>
+	/* Ajusta la separación uniforme en escritorios angostos para conservar espacio para la identidad. */
+	.desktop-navigation {
+		gap: clamp(1.15rem, min(3.2vw, 16vw - 9rem), 3.5rem);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html) { scroll-behavior: smooth; }
+	}
+
+	[data-navbar-ready] {
+		position: fixed;
+		inset: 0 0 auto;
+	}
+
+	[data-navbar-glass],
+	[data-navbar-glass] > :global([data-mobile-navigation]) > [data-navbar-bar] {
+		color: var(--color-ink);
+		background: color-mix(in srgb, var(--color-sky-light) 72%, transparent);
+		backdrop-filter: blur(16px) saturate(135%);
+		box-shadow: inset 0 -1px color-mix(in srgb, var(--color-ink) 14%, transparent);
+	}
+
+	[data-navbar-glass] :is(a, [data-mobile-navigation-trigger]):focus-visible { outline-color: currentColor; }
+
+	@media (width >= 64rem) {
+		:global([data-navbar-heading-anchor]) {
+			scroll-margin-block-start: var(--navbar-anchor-margin, 0px);
+		}
+
+		/* Mantiene visible el detalle superior cuando el ancla desplaza el texto hasta el borde. */
+		:global([data-navbar-heading-anchor]:target .section-heading::before) {
+			translate: 0 var(--navbar-anchor-marker-offset, 0px);
+		}
+	}
+</style>
+
+<script>
+	import { setupNavbar } from './navbar-behavior';
+
+	setupNavbar();
+</script>

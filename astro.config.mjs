@@ -1,5 +1,10 @@
 // @ts-check
+// Configura la compilación de Astro y la integración de Tailwind CSS.
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
-// https://astro.build/config
-export default defineConfig({});
+export default defineConfig({
+	vite: {
+		plugins: [tailwindcss()],
+	},
+});

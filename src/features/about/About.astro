@@ -1,0 +1,121 @@
+---
+// Compone el panel, la presentación y las capas decorativas de Sobre mí.
+import AboutMonogram from './components/AboutMonogram.astro';
+import AboutProfileCard from './components/AboutProfileCard.astro';
+---
+
+<section id="sobre-mi" data-about aria-labelledby="about-heading" tabindex="-1" class="about relative isolate bg-white pb-[clamp(2.75rem,6vw,5.5rem)] text-ink">
+	<div aria-hidden="true" class="about-backdrop pointer-events-none absolute inset-0 -z-10 overflow-clip"></div>
+	<div data-about-stage class="about-stage relative mx-auto w-[92%] max-w-[108rem] lg:w-[90%]">
+		<AboutMonogram />
+		<div data-about-panel class="about-panel grid place-items-center px-[clamp(.85rem,5vw,4rem)]">
+			<div class="w-full pt-[calc(var(--about-avatar-size)/2)] max-md:flex max-md:flex-col max-md:self-stretch">
+				<AboutProfileCard />
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { animateAbout } from './animations/about.animation';
+
+	const section = document.querySelector<HTMLElement>('[data-about]');
+	const heading = document.getElementById('about-heading');
+	const desktop = matchMedia('(min-width: 64rem)');
+	if (section && heading) {
+		// Mide el borde inferior del título sin los desplazamientos de GSAP.
+		const measureTitle = (): void => {
+			if (!desktop.matches) return;
+			let titleEnd = heading.offsetHeight;
+			for (let node: HTMLElement | null = heading; node && node !== section; node = node.offsetParent as HTMLElement | null) {
+				titleEnd += node.offsetTop;
+			}
+			section.style.setProperty('--about-title-end', `${titleEnd}px`);
+		};
+		measureTitle();
+		const observer = new ResizeObserver(measureTitle);
+		observer.observe(section);
+		observer.observe(heading);
+		document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+	}
+
+	animateAbout();
+</script>
+
+<style>
+	.about-stage {
+		--about-mark-width: clamp(9.5rem, 33vw, 25rem);
+		--about-avatar-size: clamp(4.5rem, 10vw, 6.5rem);
+		/* El monograma ocupa parte del espacio posterior al carrusel y conserva su apoyo. */
+		--about-mark-overhang: clamp(1.75rem, 4.75vw, 4.25rem);
+		padding-top: calc(var(--about-mark-width) * 63 / 77 - var(--about-mark-overhang));
+	}
+
+	.about-panel {
+		padding-block: clamp(1.5rem, 3.2vw, 2.5rem);
+		border: 1px solid rgb(255 255 255 / .94);
+		border-radius: clamp(1.75rem, 5vw, 4rem);
+		background:
+			radial-gradient(ellipse at 55% 0, rgb(248 252 255 / .54), transparent 67%),
+			linear-gradient(145deg, rgb(221 232 241 / .76), rgb(182 201 223 / .61));
+		box-shadow:
+			inset 0 1px 5px rgb(255 255 255 / .95),
+			inset 0 -1px 4px rgb(255 255 255 / .54),
+			0 24px 46px -22px rgb(54 89 131 / .34),
+			0 4px 20px rgb(58 94 135 / .09);
+	}
+
+	.about-backdrop {
+		background: radial-gradient(ellipse at 50% 48%, rgb(200 220 232 / .43), transparent 67%);
+	}
+
+	.about-backdrop::before,
+	.about-backdrop::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		aspect-ratio: 1;
+		translate: -50% 0;
+		border: 1px solid rgb(118 165 190 / .22);
+		border-radius: 50%;
+	}
+
+	.about-backdrop::before {
+		top: -58%;
+		width: clamp(32rem, 84vw, 98rem);
+	}
+
+	.about-backdrop::after {
+		top: 12%;
+		width: clamp(16rem, 59vw, 64rem);
+	}
+
+	@media (width >= 64rem) {
+		.about {
+			scroll-margin-block-start: min(0px, calc(100svh - var(--about-title-end, 0px) - .5rem));
+		}
+	}
+
+	@media (width < 48rem) {
+		.about {
+			display: flex;
+			flex-direction: column;
+			min-block-size: 100svh;
+			padding-block: clamp(.625rem, 1.75svh, 1.375rem);
+		}
+
+		/* El monograma queda dentro de la sección y su base sigue apoyada sobre el panel. */
+		.about-stage {
+			--about-mark-overhang: 0px;
+			--about-mark-width: clamp(7rem, max(9.5rem, 33vw) - max(0px, 46rem - 100svh) * .375, 25rem);
+			display: flex;
+			flex: 1 0 auto;
+			flex-direction: column;
+		}
+
+		.about-panel {
+			flex: 1 0 auto;
+			padding-block: clamp(1rem, 14svh - 4.5rem, 3.75rem);
+		}
+	}
+</style>

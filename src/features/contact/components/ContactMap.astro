@@ -1,0 +1,306 @@
+---
+// Mantiene el encuadre del mapa y ofrece indicaciones mientras carga la cartografía.
+import { Image } from 'astro:assets';
+import BrandMark from '@/lib/components/BrandMark.astro';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faGoogle } from '@fortawesome/free-brands-svg-icons/faGoogle';
+import { faArrowPointer } from '@fortawesome/free-solid-svg-icons/faArrowPointer';
+import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus';
+import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus';
+import { CONTACT_CONTENT } from '../data/contact.data';
+import { getDirectionsUrl } from '../utils/directions';
+import ContactPopupTemplates from './ContactPopupTemplates.astro';
+import TransportLineSelector from './TransportLineSelector.astro';
+
+const { map, directions, address } = CONTACT_CONTENT;
+const { markerImage } = map;
+---
+
+<figure data-contact-map-frame class="relative m-0 h-[clamp(19rem,65vw,27rem)] overflow-hidden bg-[#e6edf0] max-md:h-auto max-md:min-h-(--contact-map-min-height) max-md:flex-1 md:rounded-[2rem] md:shadow-[0_18px_50px_-30px_#37678570] lg:h-[clamp(550px,45vw,650px)]">
+	<div data-contact-map class="absolute inset-0">
+		<div data-contact-map-canvas role="region" aria-label={map.label} class="absolute inset-0" hidden></div>
+		<div data-contact-map-fallback class="absolute inset-0 grid place-items-center p-4 md:pl-[45%]">
+			<div class="w-fit max-w-full rounded-2xl border border-sky-light bg-white px-4 py-3 text-center text-sm text-ink shadow-sm">
+				<p class="font-semibold">{address}</p>
+				<p data-contact-map-status role="status" class="mt-1 text-ink/75"></p>
+				<div class="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+					<a href={getDirectionsUrl('walking')} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-sky-deep underline underline-offset-2 focus-visible:outline-sky-deep"><FontAwesomeIcon icon={faGoogle} class="size-3 shrink-0" />{directions.label}</a>
+					<button data-contact-map-load type="button" class="cursor-pointer text-sky-deep underline underline-offset-2 focus-visible:outline-sky-deep" hidden>{map.load}</button>
+				</div>
+			</div>
+		</div>
+		<aside aria-labelledby="contact-map-legend-heading" class="contact-map-legend pointer-events-none absolute bottom-4 left-4 w-[calc(100%-4.5rem)] max-w-[15rem] rounded-xl border border-sky-light/65 bg-white/95 px-3 py-2.5 text-xs leading-snug text-ink/80 shadow-sm max-md:hidden">
+			<h3 id="contact-map-legend-heading" class="font-semibold text-ink">{map.legend.title}</h3>
+			<ul class="mt-1.5 grid gap-1">
+				<li class="flex items-center gap-2">
+					<span aria-hidden="true" class="size-3 rounded-full border border-white bg-ink shadow-sm"></span>{map.legend.office}
+				</li>
+				<li class="flex items-center gap-2">
+					<span aria-hidden="true" class="contact-legend-stop size-2.5 rounded-full"></span>{map.legend.stops}
+				</li>
+			</ul>
+			<p class="mt-2 flex items-start gap-2 border-t border-sky-light/70 pt-2">
+				<FontAwesomeIcon icon={faArrowPointer} class="mt-0.5 size-3.5 shrink-0 text-sky-deep" />
+				<span>{map.legend.hint}</span>
+			</p>
+		</aside>
+		<TransportLineSelector />
+	</div>
+	<template data-contact-marker-template>
+		<button type="button" class="contact-office-marker">
+			<span class="contact-office-mark">
+				{!markerImage ? <BrandMark /> : typeof markerImage === 'string' ? (
+					<img src={markerImage} alt="" class="size-full rounded-full object-contain" />
+				) : (
+					<Image src={markerImage} alt="" width={160} class="size-full rounded-full object-contain" />
+				)}
+			</span>
+		</button>
+	</template>
+	<template data-contact-zoom-icons>
+		<FontAwesomeIcon icon={faPlus} class="size-3.5" />
+		<FontAwesomeIcon icon={faMinus} class="size-3.5" />
+	</template>
+	<ContactPopupTemplates />
+</figure>
+
+<style>
+	[data-contact-map-canvas] {
+		position: absolute;
+		inset: 0;
+	}
+
+	[data-contact-map-canvas][hidden],
+	[data-contact-map-fallback][hidden] {
+		display: none;
+	}
+
+	[data-contact-map-canvas]:not([data-ready]) {
+		visibility: hidden;
+	}
+
+	[data-contact-map-canvas]:not([data-ready]) ~ :is(.contact-map-legend, :global([data-contact-line-filter])) {
+		visibility: hidden;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-popup) {
+		z-index: 1;
+	}
+
+	[data-contact-map-canvas] :global(.contact-map-popup .maplibregl-popup-content) {
+		padding: 0;
+		border: 1px solid var(--color-sky-light);
+		border-radius: 1.25rem;
+		background: white;
+		box-shadow: 0 10px 28px rgb(11 23 36 / .16), 0 2px 6px rgb(55 103 133 / .10);
+	}
+
+	[data-contact-map-canvas] :global(.contact-popup-scroll) {
+		max-height: var(--contact-popup-height, 20rem);
+		border-radius: 1.25rem;
+	}
+
+	[data-contact-map-canvas] :global([data-popup-close]) {
+		z-index: 1;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-group) {
+		border: 1px solid var(--color-sky-light);
+		border-radius: .85rem;
+		background: rgb(255 255 255 / .96);
+		box-shadow: 0 4px 14px rgb(55 103 133 / .19);
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-group button) {
+		width: 2rem;
+		height: 2rem;
+		border-radius: inherit;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-group button + button) {
+		border-top-color: var(--color-sky-light);
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-icon:has(svg[data-icon])) {
+		display: grid;
+		place-items: center;
+		background-image: none;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-bottom-right) {
+		bottom: .35rem;
+		max-width: 100%;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-top-right .maplibregl-ctrl-group) {
+		margin-top: .75rem;
+		margin-right: .75rem;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-attrib) {
+		max-width: calc(100% - 1.5rem);
+		margin-right: .75rem;
+		border: 0;
+		background: rgb(255 255 255 / .86);
+		color: #475b69;
+		box-shadow: none;
+		font-size: .6875rem;
+		line-height: 1rem;
+	}
+
+	[data-contact-map-canvas] :global(.maplibregl-ctrl-attrib a) {
+		color: inherit;
+	}
+
+	@media (width < 48rem) {
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-top-right) {
+			top: calc(var(--contact-filter-top) + var(--contact-filter-height) + var(--contact-control-gap));
+		}
+
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-top-right .maplibregl-ctrl-group) {
+			margin: 0 var(--contact-map-gutter) 0 0;
+			border: 0;
+			border-radius: clamp(.875rem, 3.9vw, 1.375rem);
+			background: white;
+		}
+
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-group button) {
+			width: clamp(2rem, 10vw, 3rem);
+			height: clamp(2.125rem, 10.55vw, 3.25rem);
+		}
+
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-group button + button) {
+			position: relative;
+			border-top: 0;
+		}
+
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-group button + button::before) {
+			position: absolute;
+			inset: 0 14% auto;
+			height: 2px;
+			border-radius: 99px;
+			background: var(--color-ink);
+			content: '';
+		}
+
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-icon svg) {
+			width: 50%;
+			height: 50%;
+		}
+
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib) {
+			max-width: 100%;
+			margin: 0;
+			font-size: clamp(.5625rem, 2.35vw, .75rem);
+			line-height: 1.2;
+		}
+	}
+
+	@media (width < 48rem) and (height < 34rem) {
+		[data-contact-map-canvas] :global([data-popup-close]) {
+			top: .375rem;
+		}
+	}
+
+	@media (20rem <= width < 48rem) {
+		[data-contact-map-canvas] :global(.maplibregl-ctrl-attrib-inner) {
+			white-space: nowrap;
+		}
+	}
+
+	.contact-office-marker,
+	[data-contact-map-canvas] :global(.contact-stop-marker) {
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+	}
+
+	.contact-office-mark {
+		position: relative;
+		isolation: isolate;
+		display: block;
+		width: clamp(2.75rem, 5.7vw, 4.65rem);
+		aspect-ratio: 1;
+		border: 3px solid white;
+		border-radius: 50%;
+		background: white;
+		box-shadow: 0 8px 24px rgb(11 23 36 / .24);
+	}
+
+	.contact-office-mark::before {
+		position: absolute;
+		z-index: -1;
+		inset: -.45rem;
+		border: 1px solid var(--color-sky-mid);
+		border-radius: inherit;
+		background: color-mix(in srgb, var(--color-accent) 60%, transparent);
+		box-shadow: 0 0 .7rem var(--color-accent);
+		content: '';
+		pointer-events: none;
+	}
+
+	@media (width < 48rem) {
+		.contact-office-mark {
+			width: clamp(3.25rem, 18.15vw, 5.5rem);
+		}
+	}
+
+	[data-contact-map-canvas] :global(.contact-stop-marker) {
+		width: 1.625rem;
+		height: 1.625rem;
+		border-radius: 50%;
+	}
+
+	.contact-legend-stop,
+	[data-contact-map-canvas] :global(.contact-stop-marker::before) {
+		aspect-ratio: 1;
+		border: 1px solid var(--color-sky-deep);
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--color-sky-mid) 72%, var(--color-accent));
+		box-shadow: 0 0 0 1px white;
+	}
+
+	[data-contact-map-canvas] :global(.contact-stop-marker::before) {
+		width: .75rem;
+		content: '';
+	}
+
+	[data-contact-map-canvas] :global(.contact-stop-marker[aria-expanded='true']::before) {
+		scale: 1.35;
+	}
+
+	@media (hover: hover) {
+		[data-contact-map-canvas] :global(.contact-stop-marker:hover::before) {
+			scale: 1.35;
+		}
+	}
+
+	[data-contact-map-canvas] :global(:is(button, a, canvas):focus-visible) {
+		outline: 2px solid var(--color-sky-deep);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		[data-contact-map-canvas] :global(.contact-popup-panel) {
+			animation: contact-popup-enter 160ms ease-out both;
+		}
+
+		.contact-office-mark::before {
+			animation: contact-halo 4.8s ease-in-out infinite;
+		}
+
+		[data-contact-map-canvas] :global(.contact-stop-marker::before) {
+			transition: scale 180ms ease;
+		}
+	}
+
+	@keyframes contact-popup-enter {
+		from { opacity: 0; translate: 0 4px; }
+		to { opacity: 1; translate: 0 0; }
+	}
+
+	@keyframes contact-halo {
+		0%, 100% { scale: 1; opacity: .8; }
+		50% { scale: 1.16; opacity: .38; }
+	}
+</style>

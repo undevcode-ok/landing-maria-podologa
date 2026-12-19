@@ -1,0 +1,11 @@
+---
+// Muestra el logo configurado en las dos presentaciones del Navbar.
+import BrandMark from '@/lib/components/BrandMark.astro';
+import { NAVBAR_DATA } from '../data/navbar.data';
+
+const { logo } = NAVBAR_DATA;
+---
+
+{logo.src
+	? <img src={logo.src} alt={logo.alt} width="60" height="60" class="size-full object-contain" />
+	: <BrandMark label={logo.alt} />}

@@ -1,16 +1,44 @@
 ---
+// Superpone la navegación al Hero y compone las secciones del contenido principal.
+import About from '@/features/about/About.astro';
+import Contact from '@/features/contact/Contact.astro';
+import Footer from '@/features/footer/Footer.astro';
+import Hero from '@/features/hero/Hero.astro';
+import Navbar from '@/features/navbar/Navbar.astro';
+import Services from '@/features/services/Services.astro';
+import Testimonials from '@/features/testimonials/Testimonials.astro';
+import PhotoCredits from '@/features/testimonials/components/PhotoCredits.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+	title="Podología Integral"
+	description="Atención personalizada para cuidar la salud de tus pies y acompañarte en cada paso."
+>
+	<div class="isolate grid">
+		<div class="z-10 col-start-1 row-start-1 self-start"><Navbar /></div>
+		<main class="col-start-1 row-start-1 min-w-0">
+			<Hero />
+			<Services />
+			<About />
+			<Testimonials />
+			<PhotoCredits />
+			<Contact />
+		</main>
+	</div>
+	<Footer />
+</BaseLayout>
+
+<script>
+	const servicesHeading = document.getElementById('services-heading');
+	if (servicesHeading) {
+		// Comparte el margen del título de Servicios al cambiar el ancho o el centrado del carrusel.
+		const syncLandingGutter = (): void => {
+			const inset = getComputedStyle(servicesHeading).paddingInlineStart;
+			document.documentElement.style.setProperty('--landing-aligned-gutter', inset);
+		};
+
+		syncLandingGutter();
+		new ResizeObserver(syncLandingGutter).observe(servicesHeading);
+	}
+</script>

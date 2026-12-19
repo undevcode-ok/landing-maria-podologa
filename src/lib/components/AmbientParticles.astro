@@ -1,0 +1,72 @@
+---
+// Renderiza una capa decorativa de partículas ambientales.
+interface Props {
+	variant: 'hero' | 'card';
+	active?: boolean;
+	count?: number;
+}
+
+const { variant, active = false, count = variant === 'hero' ? 80 : 38 } = Astro.props;
+---
+
+<ambient-particles
+	aria-hidden="true"
+	data-active={active ? '' : undefined}
+	data-variant={variant}
+	class:list={[
+		'particle-layer pointer-events-none absolute inset-0 block overflow-hidden rounded-[inherit]',
+		variant === 'hero' ? '-z-10' : '-z-[1]',
+	]}
+>
+	{Array.from({ length: count }, () => <span class="particle absolute block rounded-full bg-white"></span>)}
+</ambient-particles>
+
+<script>
+	import { createAmbientParticles } from '../animations/ambient-particles.animation';
+
+	class AmbientParticles extends HTMLElement {
+		static observedAttributes = ['data-active'];
+		private animation?: ReturnType<typeof createAmbientParticles>;
+
+		connectedCallback(): void {
+			this.animation = createAmbientParticles(this);
+			this.attributeChangedCallback();
+		}
+
+		disconnectedCallback(): void {
+			this.animation?.destroy();
+			this.animation = undefined;
+		}
+
+		attributeChangedCallback(): void {
+			this.animation?.setActive(this.hasAttribute('data-active'));
+		}
+	}
+
+	customElements.define('ambient-particles', AmbientParticles);
+</script>
+
+<style>
+	.particle-layer {
+		opacity: 0;
+	}
+
+	.particle-layer[data-variant='hero'] {
+		mask-image: radial-gradient(ellipse at 43% 55%, #000 30%, rgb(0 0 0 / .78) 62%, rgb(0 0 0 / .36));
+	}
+
+	.particle-layer[data-variant='card'] {
+		mask-image: linear-gradient(to bottom, rgb(0 0 0 / .38), #000 38%, #000 82%, rgb(0 0 0 / .42));
+	}
+
+	.particle {
+		opacity: 0;
+		box-shadow: 0 0 .28rem rgb(255 255 255 / .46);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.particle-layer {
+			display: none;
+		}
+	}
+</style>

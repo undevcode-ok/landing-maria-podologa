@@ -1,0 +1,196 @@
+---
+// Compone el Hero y mantiene las capas gráficas detrás del contenido.
+import AmbientParticles from '@/lib/components/AmbientParticles.astro';
+import BookingButton from '@/lib/components/BookingButton.astro';
+import HeroPortrait from './components/HeroPortrait.astro';
+import HeroWaves from './components/HeroWaves.astro';
+import { HERO_DATA } from './data/hero.data';
+
+const { eyebrow, title, description, booking, secondaryAction } = HERO_DATA;
+const SecondaryAction = secondaryAction.href ? 'a' : 'button';
+---
+
+<section id="inicio" class="hero relative isolate flex min-h-svh flex-col overflow-clip pt-landing-header">
+	<AmbientParticles variant="hero" active />
+
+	<div class="hero-content mx-auto w-full max-w-landing px-landing-aligned">
+		<p data-hero-enter class="hero-eyebrow mb-5 text-xs leading-relaxed font-medium tracking-[.23em] uppercase sm:text-sm lg:mb-7 lg:text-[clamp(.85rem,1.25vw,1.25rem)]">
+			{eyebrow}
+		</p>
+		<h1 data-hero-enter class="hero-title font-semibold tracking-[-.038em]">
+			<span class="lg:block">{title.firstLine}</span>{' '}
+			<span class="whitespace-nowrap max-md:whitespace-normal">{title.beforeHighlight}<em class="text-accent max-md:whitespace-nowrap">{title.highlight}</em>{title.afterHighlight}</span>
+		</h1>
+		<p data-hero-enter class="hero-description mt-6 max-w-[28ch] leading-[1.25] tracking-[-.015em] lg:mt-8">
+			{description}
+		</p>
+		<div data-hero-enter class="hero-actions mt-7 flex flex-wrap items-center gap-3 sm:gap-5 lg:mt-10 lg:gap-[clamp(1rem,2.2vw,2.4rem)]">
+			<BookingButton {...booking} />
+			<SecondaryAction
+				{...(secondaryAction.href ? { href: secondaryAction.href } : { type: 'button', disabled: true, title: 'Contenido aún no disponible' })}
+				class="inline-flex min-h-12 items-center rounded-full border-2 border-white px-5 font-semibold lg:min-h-[3.75rem] lg:px-9 lg:text-xl"
+			>
+				{secondaryAction.label}
+			</SecondaryAction>
+		</div>
+	</div>
+
+	<div class="pointer-events-none relative isolate -z-10 mt-auto md:absolute md:inset-0 md:z-[-9]">
+		<HeroPortrait />
+	</div>
+	<HeroWaves />
+</section>
+
+<script>
+	import { animateHero } from './animations/hero.animation';
+
+	animateHero();
+</script>
+
+<style>
+	.hero {
+		background:
+			radial-gradient(ellipse at 0% 82%, #9abbcd 0%, transparent 47%),
+			linear-gradient(153deg, #365f7a 10%, var(--color-sky-deep) 40%, var(--color-sky-mid) 70%, var(--color-sky-light) 100%);
+	}
+
+	.hero-content {
+		padding-top: clamp(2.5rem, 8vw, 4.5rem);
+		padding-bottom: 1.75rem;
+	}
+
+	.hero-title {
+		font-size: clamp(2.15rem, 8.75vw, 4.1rem);
+		line-height: 1.02;
+	}
+
+	.hero-description {
+		font-size: clamp(1.125rem, 3.3vw, 1.75rem);
+	}
+
+	@media (max-width: 47.999rem) {
+		.hero {
+			/* Reserva la altura de la barra superpuesta y permite crecer si el contenido lo necesita. */
+			--hero-header-height: 4.25rem;
+			padding-top: var(--hero-header-height);
+			--hero-photo-inline-size: 100vw;
+			/* Reduce la escala en pantallas bajas para mantener el difuminado debajo del texto. */
+			--hero-photo-width: min(var(--hero-photo-inline-size), clamp(15rem, calc(60svh - 5.5rem), 38rem));
+			--hero-photo-height: calc(var(--hero-photo-width) * 1312 / 1199);
+			--hero-photo-slot-height: calc(var(--hero-photo-height) * .38);
+			/* Prolonga el suelo de la foto bajo la base y conserva ambos apoyos a la vista. */
+			--hero-photo-top: calc(var(--hero-photo-height) * -.91);
+		}
+
+		@supports (width: 1cqw) {
+			.hero { --hero-photo-inline-size: 100cqw; }
+		}
+
+		.hero-content {
+			--hero-text-gap: clamp(1.75rem, 8vw, 2rem);
+			padding-top: clamp(1.25rem, 3.5svh, 2rem);
+			padding-bottom: 0;
+		}
+
+		.hero-eyebrow {
+			margin-bottom: var(--hero-text-gap);
+			font-size: clamp(.875rem, calc(.328125rem + 2.5vw), 1rem);
+			line-height: 1.35;
+			letter-spacing: .17em;
+			text-wrap: balance;
+		}
+
+		.hero-title {
+			/* Mantiene la distribución en tres líneas también en móviles anchos. */
+			max-inline-size: 7.6em;
+			font-size: clamp(3.15rem, calc(.95625rem + 9vw), 3.375rem);
+			line-height: 1.04;
+			letter-spacing: -.048em;
+		}
+
+		.hero-description {
+			margin-top: var(--hero-text-gap);
+			font-size: clamp(1.25rem, max(3.5vw, min(5.65vw, 1.375rem)), 1.625rem);
+			line-height: 1.4;
+			text-wrap: pretty;
+		}
+
+		.hero-actions {
+			margin-top: clamp(1.5rem, 4.25svh, 2.25rem);
+		}
+	}
+
+	@media (40rem <= width < 48rem) {
+		.hero { --hero-header-height: 4.5rem; }
+	}
+
+	@media (width < 25rem) {
+		.hero-actions {
+			gap: clamp(.5rem, 2.5vw, .75rem);
+		}
+
+		/* Mantiene los botones en una fila cuando hay espacio para sus etiquetas. */
+		.hero-actions > :global(:is(a, button)) {
+			padding-inline: clamp(.5rem, calc(15vw - 2.5rem), 1.25rem);
+		}
+	}
+
+	@media (width < 22rem) {
+		.hero-title {
+			font-size: clamp(2.5rem, 15.75vw, 3.15rem);
+		}
+
+		.hero-actions {
+			font-size: .9375rem;
+		}
+	}
+
+	@media (width < 48rem) and (height < 44rem) {
+		.hero-content {
+			padding-top: clamp(1rem, 3svh, 1.375rem);
+		}
+
+		.hero-description {
+			font-size: clamp(1.125rem, 3svh, 1.3125rem);
+		}
+
+		.hero-actions {
+			margin-top: clamp(1rem, 3svh, 1.5rem);
+		}
+
+		.hero-actions > :global(:is(a, button)) {
+			min-height: 3rem;
+		}
+	}
+
+	@media (min-width: 48rem) {
+		.hero {
+			background:
+				radial-gradient(ellipse at 4% 87%, #a9c9d9 0%, transparent 48%),
+				linear-gradient(154deg, #365f7a 11%, #427696 44%, var(--color-sky-mid) 66%, var(--color-sky-light) 94%);
+		}
+
+		.hero::before {
+			content: '';
+			position: absolute;
+			z-index: -1;
+			inset: 0;
+			background: radial-gradient(ellipse at 5% 34%, rgb(33 75 103 / .47), transparent 65%);
+			pointer-events: none;
+		}
+
+		.hero-content {
+			padding-top: clamp(2.5rem, 7.4svh, 6rem);
+			padding-bottom: clamp(9rem, 28svh, 18rem);
+		}
+
+		.hero-title {
+			max-width: 66%;
+			font-size: clamp(3rem, 5.05vw, 5.65rem);
+		}
+
+		.hero-description {
+			font-size: clamp(1.25rem, 1.8vw, 1.875rem);
+		}
+	}
+</style>

@@ -1,0 +1,27 @@
+---
+// Define el documento HTML y carga los estilos comunes de las páginas.
+import '@/styles/global.css';
+
+interface Props {
+	title: string;
+	description?: string;
+	lang?: string;
+}
+
+const { title, description, lang = 'es' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<!-- Iconos de Font Awesome Free, Fonticons, Inc. (https://fontawesome.com/). Licencia CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). -->
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		{description && <meta name="description" content={description} />}
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

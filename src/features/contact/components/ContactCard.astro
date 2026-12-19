@@ -1,0 +1,38 @@
+---
+// Presenta la dirección del consultorio y el acceso a la reserva.
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faLocationDot } from '@fortawesome/free-solid-svg-icons/faLocationDot';
+import ContactAction from './ContactAction.astro';
+import { CONTACT_CONTENT } from '../data/contact.data';
+
+const { card, officePopup } = CONTACT_CONTENT;
+---
+
+<div data-contact-card class="pointer-events-auto rounded-[1.75rem] border border-sky-light/65 bg-white p-[clamp(1.15rem,2vw,1.75rem)] shadow-[0_18px_50px_-24px_rgba(37,67,90,.45),0_4px_14px_rgba(37,67,90,.07)] max-md:rounded-[clamp(1rem,5.55vw,2rem)] max-md:px-[clamp(.75rem,4.63vw,1.75rem)] max-md:py-[clamp(.75rem,3.6vw,1.5rem)] max-md:shadow-[0_5px_0_#37678514,0_8px_20px_#3767851a]">
+	<div class="mb-3 hidden items-center gap-3 md:flex">
+		<span class="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/55 text-sky-deep">
+			<FontAwesomeIcon icon={faLocationDot} class="size-5" />
+		</span>
+		<p class="text-[.6875rem] font-semibold tracking-[.15em] text-sky-deep uppercase">{card.addressLabel}</p>
+	</div>
+	<h3 class="leading-tight font-semibold tracking-tight max-md:text-[clamp(1.25rem,6.2vw,2rem)] max-md:leading-[1.12] max-md:font-bold md:text-[1.75rem]">{card.street}</h3>
+	<p class="mt-1 text-sm leading-relaxed text-ink/70 max-md:text-[clamp(.75rem,3.7vw,1rem)] max-md:leading-tight">
+		<span class="md:hidden">{officePopup.locality}</span>
+		<span class="hidden md:inline">{card.locality}</span>
+	</p>
+	<div class="mt-4 grid border-t border-sky-light/65 pt-4 max-md:mt-[clamp(.625rem,3.35vw,1.125rem)] max-md:border-0 max-md:pt-0">
+		<ContactAction {...card.booking} />
+	</div>
+</div>
+
+<style>
+	@media (width < 48rem) and (height < 34rem) {
+		[data-contact-card] {
+			padding-block: .5rem;
+		}
+
+		[data-contact-card] > div:last-child {
+			margin-top: .5rem;
+		}
+	}
+</style>

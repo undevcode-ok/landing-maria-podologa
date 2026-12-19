@@ -1,0 +1,157 @@
+---
+// Compone el cierre de la landing con la identidad, los enlaces y el monograma.
+import { Image } from 'astro:assets';
+import BrandMark from '@/lib/components/BrandMark.astro';
+import BookingButton from '@/lib/components/BookingButton.astro';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import FooterBottom from './components/FooterBottom.astro';
+import FooterLocation from './components/FooterLocation.astro';
+import FooterMonogram from './components/FooterMonogram.astro';
+import FooterWaves from './components/FooterWaves.astro';
+import { FOOTER_COLUMNS, FOOTER_IDENTITY, FOOTER_MONOGRAM } from './data/footer.data';
+
+const { logo, professionalName, description, homeUrl, booking } = FOOTER_IDENTITY;
+const hasContactColumn = FOOTER_COLUMNS.some(({ id }) => id === 'contact');
+---
+
+<footer data-footer class="footer relative isolate overflow-clip text-white">
+	<FooterWaves />
+	<div class="mx-auto w-full max-w-landing px-landing-aligned">
+		<div class:list={['footer-content relative isolate grid gap-x-10 gap-y-6 md:gap-y-7', FOOTER_COLUMNS.length && 'lg:grid-cols-[minmax(0,1.55fr)_minmax(0,2fr)]']}>
+			<FooterMonogram monogram={FOOTER_MONOGRAM} />
+			<div data-footer-block class="min-w-0">
+				<a href={homeUrl} class="inline-flex min-h-10.5 items-center gap-3 rounded-sm text-lg/6 font-semibold wrap-anywhere transition-colors hover:text-accent motion-reduce:transition-none max-md:align-top md:min-h-11 md:text-base/5 lg:text-xl/7">
+					<span class="size-10.5 shrink-0 md:size-11 lg:size-12">
+						{!logo ? <BrandMark /> : typeof logo === 'string' ? (
+							<img src={logo} alt="" loading="lazy" class="size-full object-contain" />
+						) : (
+							<Image src={logo} alt="" width={96} loading="lazy" class="size-full object-contain" />
+						)}
+					</span>
+					{professionalName}
+				</a>
+				<p class="mt-4 hidden max-w-[22ch] font-medium tracking-tight md:block md:text-[1.625rem]/[2.0625rem] lg:mt-3.5 lg:text-[2rem]/[2.375rem]">
+					{description}
+				</p>
+				<div class="footer-booking mt-4 md:mt-5 lg:mt-4.5">
+					<BookingButton variant="light" href={booking.url} label={booking.label} />
+				</div>
+			</div>
+
+			<div class:list={['grid min-w-0 gap-x-10 gap-y-7 md:grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] md:gap-y-6', !FOOTER_COLUMNS.length && 'md:max-lg:hidden']}>
+				{FOOTER_COLUMNS.map(({ id, title, links, hideOnMobile }) => {
+					const isContact = id === 'contact';
+					return (
+						<div class:list={['min-w-0', hideOnMobile && 'max-md:hidden', isContact && 'grid content-start gap-y-7']}>
+							<nav data-footer-block aria-labelledby={`footer-${id}-heading`}>
+								<h2 id={`footer-${id}-heading`} class:list={['mb-4 text-[1.375rem]/7 font-semibold text-accent md:mb-1 md:text-base/5 lg:text-[1.375rem]/7', isContact ? 'lg:mb-4' : 'lg:mb-0.5']}>{title}</h2>
+								<ul class:list={['max-md:flex max-md:flex-wrap max-md:gap-3.5', links.some(({ icon }) => icon) && 'max-md:ml-1 lg:flex lg:flex-wrap lg:gap-x-4']}>
+									{links.map(({ label, href, placeholder, icon, visibleOn, openInNewTab }) => {
+										const Item = href ? 'a' : 'span';
+										const labelClass = icon && 'max-md:sr-only lg:sr-only';
+										const opensNewTab = href && openInNewTab;
+										return (
+											<li class:list={[
+												visibleOn === 'tablet' && 'hidden md:max-lg:list-item',
+												visibleOn === 'desktop' && 'hidden lg:list-item',
+												!icon && 'lg:basis-full',
+											]}>
+												<Item
+													href={href ?? undefined}
+													target={opensNewTab ? '_blank' : undefined}
+													rel={opensNewTab ? 'noopener noreferrer' : undefined}
+													class:list={['footer-item', icon && 'footer-social', href ? 'footer-link' : 'flex flex-wrap gap-x-2 gap-y-0.5 py-0.5']}
+												>
+													<span class="inline-flex items-center gap-2">
+														{icon && <FontAwesomeIcon icon={icon} class="size-[1.125em] shrink-0 max-md:size-5.5" />}
+														<span class:list={[labelClass]}>{label}</span>
+													</span>
+													{!href && placeholder && <small class:list={['text-[.8125rem]/[1.125rem] text-accent lg:text-sm/5', labelClass]}>{placeholder}</small>}
+												</Item>
+											</li>
+										);
+									})}
+								</ul>
+							</nav>
+							{isContact && <FooterLocation />}
+						</div>
+					);
+				})}
+				{!hasContactColumn && <FooterLocation />}
+			</div>
+		</div>
+
+		<FooterBottom />
+	</div>
+</footer>
+
+<script>
+	import { animateFooter } from './animations/footer.animation';
+
+	animateFooter();
+</script>
+
+<style>
+	@reference '../../styles/global.css';
+	.footer {
+		/* Retoma el blanco de Contacto y desvanece el celeste sobre el fondo azul. */
+		background:
+			linear-gradient(
+				180deg,
+				var(--color-white),
+				color-mix(in oklab, var(--color-sky-light) 72%, transparent) 12%,
+				color-mix(in oklab, var(--color-sky-mid) 32%, transparent) 42%,
+				transparent
+			) top / 100% clamp(3.125rem, 6vw, 6rem) no-repeat,
+			radial-gradient(ellipse at 52% 47%, var(--color-sky-deep), transparent 64%),
+			linear-gradient(155deg, var(--color-sky-deep), var(--color-ink) 54%, var(--color-ink));
+	}
+
+	.footer-content {
+		/* Equilibra el espacio alrededor de las columnas considerando el margen del subfooter. */
+		--footer-content-padding: clamp(7.4rem, 13.5vw, 13.5rem);
+		padding-block: calc(var(--footer-content-padding) * .56) calc(var(--footer-content-padding) * .44);
+	}
+
+	/* Ajusta la versión del Footer sin afectar las otras instancias del botón compartido. */
+	.footer-booking > :global(:is(a, button)) {
+		@apply gap-2 text-base/5 sm:gap-2.5 lg:gap-3 lg:text-lg/6;
+	}
+
+	.footer-booking > :global(:is(a, button) > svg) {
+		@apply size-[1.25em];
+	}
+
+	.footer-item {
+		@apply min-h-11 items-center text-[.9375rem]/5 lg:text-lg/7;
+	}
+
+	.footer-link {
+		@apply inline-flex rounded-sm underline-offset-4 transition-colors hover:text-accent hover:underline motion-reduce:transition-none;
+	}
+
+	@media (width < 48rem) {
+		.footer-content {
+			padding-block: clamp(2.25rem, 11vw, 3.5rem) --spacing(4);
+		}
+
+		.footer-booking > :global(:is(a, button)) {
+			@apply min-h-12.5 px-7 text-[1.0625rem]/6;
+		}
+
+		.footer-booking > :global(:is(a, button) > svg) {
+			@apply size-4.5;
+		}
+	}
+
+	@media (width < 48rem), (width >= 64rem) {
+		.footer-social {
+			@apply inline-flex size-12 items-center justify-center rounded-full border border-white/55 bg-transparent text-xl/none;
+		}
+
+		/* El hover se activa con puntero y el estado activo acompaña el toque. */
+		a.footer-social {
+			@apply transition-[background-color,border-color,color,scale] duration-250 hover:border-accent hover:bg-accent hover:text-ink hover:no-underline active:border-accent active:bg-accent active:text-ink focus-visible:border-accent focus-visible:bg-accent focus-visible:text-ink motion-safe:hover:scale-110 motion-safe:active:scale-110 motion-reduce:transition-none;
+		}
+	}
+</style>

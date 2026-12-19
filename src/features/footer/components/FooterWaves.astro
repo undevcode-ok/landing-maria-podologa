@@ -1,0 +1,17 @@
+---
+// Superpone ondas translúcidas y un reflejo suave al fondo azul.
+---
+
+<svg aria-hidden="true" viewBox="0 0 1600 640" preserveAspectRatio="none" class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-4/5 w-full">
+	<defs>
+		<linearGradient id="footer-wave-reflection" x1="0" y1="0" x2="0" y2="1">
+			<stop stop-color="var(--color-sky-light)" stop-opacity=".22" />
+			<stop offset="1" stop-color="var(--color-sky-mid)" stop-opacity="0" />
+		</linearGradient>
+	</defs>
+	<g data-footer-waves>
+		<path d="M-80 354C235 407 432 216 708 227C998 239 1236 394 1680 185V640H-80Z" fill="url(#footer-wave-reflection)" />
+		<path d="M-80 431C248 498 526 335 811 329C1134 322 1329 425 1680 336V640H-80Z" fill="var(--color-sky-mid)" opacity=".08" />
+		<path d="M-80 503C323 541 517 437 848 456C1153 474 1337 494 1680 394" fill="none" stroke="var(--color-accent)" opacity=".16" />
+	</g>
+</svg>

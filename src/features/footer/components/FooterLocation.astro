@@ -1,0 +1,19 @@
+---
+// Presenta la ubicación del consultorio en el Footer mobile y de escritorio.
+import { faLocationDot } from '@fortawesome/free-solid-svg-icons/faLocationDot';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { FOOTER_LOCATION } from '../data/footer.data';
+---
+
+<section data-footer-block aria-labelledby="footer-location-heading" class="md:max-lg:hidden">
+	<h2 id="footer-location-heading" class="mb-3 text-[1.375rem]/7 font-semibold text-accent">{FOOTER_LOCATION.title}</h2>
+	<address class="text-left text-[1.0625rem]/6 not-italic wrap-anywhere lg:text-lg/6">
+		<a href={FOOTER_LOCATION.href} class="inline-flex items-center gap-3 rounded-sm underline-offset-4 transition-colors hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline motion-reduce:transition-none">
+			<FontAwesomeIcon icon={faLocationDot} class="size-6 shrink-0" />
+			<span class="min-w-0">
+				<strong class="block font-bold">{FOOTER_LOCATION.street}</strong>
+				<span class="block">{FOOTER_LOCATION.city}</span>
+			</span>
+		</a>
+	</address>
+</section>

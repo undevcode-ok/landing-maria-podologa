@@ -1,0 +1,58 @@
+---
+// Superpone el monograma decorativo detrás del contenido y admite imágenes configurables.
+import { Image } from 'astro:assets';
+import type { FooterMonogram } from '../data/footer.data';
+
+interface Props {
+	monogram: FooterMonogram;
+}
+
+const { monogram } = Astro.props;
+---
+
+<div aria-hidden="true" class="monogram-layer pointer-events-none absolute inset-0 -z-10 opacity-35 md:opacity-60 lg:opacity-25">
+	<div data-footer-monogram class="monogram-artwork absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_.85rem_rgb(198_230_246/.42)]">
+		{'path' in monogram ? (
+			<svg viewBox="13 11 73 71" fill="none" class="block w-full overflow-visible">
+				<defs>
+					<linearGradient id="footer-mark-light" x1="20" y1="17" x2="79" y2="80" gradientUnits="userSpaceOnUse">
+						<stop stop-color="var(--color-white)" />
+						<stop offset=".48" stop-color="var(--color-accent)" />
+						<stop offset="1" stop-color="var(--color-sky-mid)" />
+					</linearGradient>
+				</defs>
+				<path d={monogram.path} stroke="url(#footer-mark-light)" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		) : typeof monogram.image === 'string' ? (
+			<img src={monogram.image} alt="" loading="lazy" class="block w-full object-contain" />
+		) : (
+			<Image src={monogram.image} alt="" width={Math.min(monogram.image.width, 1200)} loading="lazy" class="block w-full object-contain" />
+		)}
+	</div>
+</div>
+
+<style>
+	.monogram-layer {
+		container-type: size;
+	}
+
+	/* Limita el encuadre a la altura disponible y deja un margen para el resplandor. */
+	.monogram-artwork {
+		--monogram-width: calc(100vw - 2rem);
+		width: min(38rem, var(--monogram-width), calc((100cqh - 2rem) * 73 / 71));
+	}
+
+	.monogram-artwork > img {
+		max-height: calc(100cqh - 2rem);
+	}
+
+	/* Encuadra el monograma completo a la derecha y suaviza el extremo inferior. */
+	@media (width < 48rem) {
+		.monogram-artwork {
+			--monogram-width: min(64vw, 24rem);
+			inset: calc(clamp(.75rem, 3.5vw, 1.75rem) + 1.5rem) calc(.75rem - var(--landing-aligned-gutter, var(--spacing-landing-gutter))) auto auto;
+			translate: none;
+			mask-image: linear-gradient(black 42%, rgb(0 0 0 / .52));
+		}
+	}
+</style>

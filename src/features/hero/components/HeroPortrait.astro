@@ -1,0 +1,79 @@
+---
+// Optimiza la fotografía y difumina su entrada hacia el fondo del Hero.
+import { Image } from 'astro:assets';
+import heroFeet from '@/assets/hero-feet.png';
+---
+
+<div class="portrait pointer-events-none relative -z-10 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:w-[54%] lg:w-[46%]">
+	<div class="portrait-frame md:contents">
+		<Image
+			src={heroFeet}
+			alt="Persona caminando descalza con pantalón claro, vista desde atrás."
+			format="webp"
+			width={1199}
+			widths={[400, 640, 900, 1199]}
+			sizes="(min-width: 1024px) 46vw, (min-width: 768px) 54vw, 100vw"
+			loading="eager"
+			fetchpriority="high"
+			class="absolute inset-0 size-full object-cover object-[50%_65%] md:object-[20%_bottom]"
+			data-hero-photo
+		/>
+	</div>
+</div>
+
+<style>
+	@media (max-width: 47.999rem) {
+		.portrait {
+			container-type: inline-size;
+			min-height: var(--hero-photo-slot-height);
+			overflow: visible;
+		}
+
+		/* El marco acompaña toda la altura de la foto por encima del espacio que reserva el Hero. */
+		.portrait-frame {
+			position: absolute;
+			inset: calc(var(--hero-photo-slot-height) + var(--hero-photo-top)) auto auto
+				calc((var(--hero-photo-inline-size) - var(--hero-photo-width)) * .5);
+			width: var(--hero-photo-width);
+			height: var(--hero-photo-height);
+			--portrait-edge-fade: clamp(0px, calc((var(--hero-photo-inline-size) - var(--hero-photo-width)) * .55), min(15%, 4rem));
+			--portrait-side-mask: linear-gradient(
+				to right,
+				transparent,
+				rgb(0 0 0 / .15) calc(var(--portrait-edge-fade) * .25),
+				rgb(0 0 0 / .85) calc(var(--portrait-edge-fade) * .75),
+				#000 var(--portrait-edge-fade),
+				#000 calc(100% - var(--portrait-edge-fade)),
+				rgb(0 0 0 / .85) calc(100% - var(--portrait-edge-fade) * .75),
+				rgb(0 0 0 / .15) calc(100% - var(--portrait-edge-fade) * .25),
+				transparent
+			);
+			-webkit-mask-image: var(--portrait-side-mask);
+			mask-image: var(--portrait-side-mask);
+		}
+
+		/* En elementos anidados, la máscara lateral conserva la transparencia superior de la foto. */
+		.portrait-frame > img {
+			--portrait-top-mask: linear-gradient(
+				to bottom,
+				transparent 4%,
+				rgb(0 0 0 / .02) 10%,
+				rgb(0 0 0 / .085) 16%,
+				rgb(0 0 0 / .245) 23%,
+				rgb(0 0 0 / .49) 31%,
+				rgb(0 0 0 / .765) 38%,
+				rgb(0 0 0 / .935) 44%,
+				#000 50%
+			);
+			-webkit-mask-image: var(--portrait-top-mask);
+			mask-image: var(--portrait-top-mask);
+		}
+	}
+
+	@media (min-width: 48rem) {
+		.portrait {
+			min-height: 0;
+			mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .14) 8%, #000 32%);
+		}
+	}
+</style>

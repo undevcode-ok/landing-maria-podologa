@@ -1,0 +1,28 @@
+---
+// Apila el copyright y el crédito en mobile y centra el crédito en pantallas mayores.
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faHeart } from '@fortawesome/free-solid-svg-icons/faHeart';
+import { FOOTER_BOTTOM } from '../data/footer.data';
+
+const currentYear = new Date().getFullYear();
+const { copyright, credit } = FOOTER_BOTTOM;
+const CreditName = credit.url ? 'a' : 'span';
+---
+
+<div class="mt-[clamp(1rem,2vw,1.75rem)] grid items-center justify-items-start gap-y-2 border-t border-accent/45 py-4 text-sm/5 text-white/90 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:justify-items-center md:border-white/20 md:text-[.8125rem]/[1.125rem] lg:text-[.9375rem]/5">
+	<p class="justify-self-start wrap-anywhere">{copyright.symbol}{' '}<span data-footer-year>{currentYear}</span>{' '}{copyright.brand}{copyright.suffix}</p>
+	<p data-footer-credit class="max-w-full text-left wrap-anywhere md:text-center">
+		{credit.beforeHeart}{' '}
+		<FontAwesomeIcon icon={faHeart} label="amor" outline class="inline size-[1.125em] fill-transparent align-[-.18em] text-accent transition-colors duration-250 hover:fill-white hover:text-white motion-reduce:transition-none" />{' '}
+		{credit.afterHeart}{' '}
+		<CreditName
+			href={credit.url ?? undefined}
+			target={credit.url ? '_blank' : undefined}
+			rel={credit.url ? 'noopener noreferrer' : undefined}
+			class:list={[
+				'font-semibold text-accent transition-colors duration-250 hover:text-sky-200 focus-visible:text-sky-200 motion-reduce:transition-none',
+				credit.url && 'cursor-pointer rounded-sm underline-offset-4 hover:underline focus-visible:underline',
+			]}
+		>{credit.name}</CreditName>{credit.suffix}
+	</p>
+</div>

@@ -1,0 +1,32 @@
+---
+// Renderiza los trazados de Font Awesome Free sin JavaScript de cliente.
+import type { IconDefinition } from '@fortawesome/free-solid-svg-icons';
+
+interface Props {
+	icon: IconDefinition;
+	class?: string;
+	label?: string;
+	outline?: boolean;
+}
+
+const { icon, class: className = 'size-4', label, outline = false } = Astro.props;
+const [width, height, , , pathData] = icon.icon;
+const paths = typeof pathData === 'string' ? [pathData] : pathData;
+const inset = outline ? Math.max(width, height) * .05 : 0;
+---
+
+<svg
+	aria-hidden={label ? undefined : 'true'}
+	aria-label={label}
+	role={label ? 'img' : undefined}
+	focusable="false"
+	viewBox={`${-inset} ${-inset} ${width + inset * 2} ${height + inset * 2}`}
+	fill={outline ? 'none' : 'currentColor'}
+	stroke={outline ? 'currentColor' : undefined}
+	stroke-width={outline ? '1.2' : undefined}
+	stroke-linejoin={outline ? 'round' : undefined}
+	class={className}
+	data-icon={icon.iconName}
+>
+	{paths.map((path) => <path d={path} vector-effect={outline ? 'non-scaling-stroke' : undefined} />)}
+</svg>

@@ -1,0 +1,91 @@
+---
+// Presenta las tarjetas de tratamiento en una fila desplazable.
+import CasePicture from './CasePicture.astro';
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
+import { TESTIMONIALS_CONTENT } from '../data/testimonials.data';
+import type { TreatmentCase } from '../types/testimonials.types';
+
+interface Props {
+	treatments: readonly TreatmentCase[];
+}
+
+const { treatments } = Astro.props;
+const labels = TESTIMONIALS_CONTENT.labels;
+---
+
+<div data-treatment-selector hidden role="group" aria-label={labels.selector} class="mt-[clamp(1.05rem,1.65vw,1.65rem)] max-md:hidden">
+	<div data-treatment-track class="selector-track grid min-w-0 grid-flow-col auto-cols-[min(100%,22rem)] gap-3 overflow-x-auto overscroll-x-contain sm:auto-cols-[calc((100%-1rem)/2)] sm:gap-4 lg:auto-cols-[calc((100%-2rem)/3)]">
+		{treatments.map((treatment, index) => (
+			<button type="button" data-treatment-option={index} aria-pressed={index === 0} class="treatment-option group relative flex min-w-0 items-center gap-2 rounded-2xl border-2 border-transparent bg-white p-2.5 text-left text-ink shadow-[0_5px_14px_#37678514] sm:gap-3 sm:p-3 xl:gap-4">
+				<span class="treatment-thumbnail relative aspect-square w-[clamp(2.35rem,6vw,5.5rem)] shrink-0 overflow-hidden rounded-xl">
+					<CasePicture picture={treatment.thumbnail} variant="thumbnail" caseIndex={index} />
+				</span>
+				<span class="min-w-0 flex-1 wrap-anywhere">
+					<span class="block text-[clamp(.875rem,1.35vw,1.2rem)] leading-tight font-semibold">{treatment.title}</span>
+					<span class="mt-1 block text-[clamp(.75rem,1.05vw,1rem)] leading-snug text-ink/75">{treatment.description}</span>
+				</span>
+				<span class="check-icon grid size-5 shrink-0 place-items-center rounded-full bg-sky-deep text-white shadow-sm sm:size-6 xl:size-8" aria-hidden="true">
+					<FontAwesomeIcon icon={faCheck} class="size-3.5 xl:size-5" />
+				</span>
+			</button>
+		))}
+	</div>
+</div>
+
+<style>
+	.selector-track {
+		/* Conserva espacio para el foco sin desplazar los bordes de las tarjetas. */
+		margin-inline: -5px;
+		padding: 7px 5px 10px;
+		scrollbar-width: none;
+	}
+
+	.treatment-option {
+		cursor: pointer;
+	}
+
+	.treatment-option[aria-pressed='true'] {
+		border-color: var(--color-sky-deep);
+		background: color-mix(in srgb, var(--color-accent) 42%, white);
+	}
+
+	.check-icon {
+		visibility: hidden;
+	}
+
+	.treatment-option[aria-pressed='true'] .check-icon {
+		visibility: visible;
+	}
+
+	button:focus-visible {
+		outline: 2px solid var(--color-sky-deep);
+		outline-offset: 2px;
+	}
+
+	@media (width >= 64rem) and (height < 48rem) {
+		[data-treatment-selector] {
+			margin-block-start: clamp(.5rem, 2svh, 1.375rem);
+		}
+
+		.treatment-option {
+			padding-block: clamp(.375rem, 1.25svh, .75rem);
+		}
+
+		.treatment-thumbnail {
+			width: clamp(2.35rem, min(6vw, 9svh), 5.5rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.treatment-option {
+			transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+		}
+	}
+
+	@media (hover: hover) {
+		.treatment-option:hover {
+			transform: translateY(-2px);
+		}
+	}
+</style>

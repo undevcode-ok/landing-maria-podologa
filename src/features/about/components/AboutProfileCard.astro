@@ -1,0 +1,95 @@
+---
+// Presenta la imagen de perfil y la información profesional.
+import BrandMark from '@/lib/components/BrandMark.astro';
+import { ABOUT_DATA } from '../data/about.data';
+
+const { title, description, name, specialty, profileImage } = ABOUT_DATA;
+---
+
+<div data-about-card class="profile-card relative mx-auto w-full max-w-[36rem] rounded-[clamp(1.4rem,4vw,2.5rem)] bg-white">
+	<div
+		class="profile-avatar-frame pointer-events-none absolute top-0 left-1/2 z-10 size-(--about-avatar-size) -translate-1/2"
+	>
+		<div data-about-avatar class="profile-avatar grid size-full place-items-center overflow-hidden rounded-full border-[clamp(.25rem,.65vw,.5rem)] border-white">
+			{profileImage.src ? (
+				<img src={profileImage.src} alt={profileImage.alt} width="128" height="128" loading="lazy" decoding="async"
+					class="size-full object-cover" />
+			) : (
+				<BrandMark />
+			)}
+		</div>
+	</div>
+
+	<div class="profile-content md:contents">
+		<div class="md:contents">
+			<span aria-hidden="true" class="mb-3 block h-1.5 w-10 rounded-full bg-sky-deep sm:w-13"></span>
+			<h2 id="about-heading" class="profile-heading text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold tracking-[-.045em]">{title}</h2>
+		</div>
+
+		<p class="profile-description mt-4 max-w-[29rem] whitespace-pre-line leading-relaxed wrap-anywhere text-ink/80">{description}</p>
+
+		<div class="profile-signature mt-5 wrap-anywhere">
+			<p class="profile-name text-base font-semibold tracking-tight sm:text-xl">{name}</p>
+			<p class="profile-specialty mt-1 text-sm text-sky-deep sm:text-base">{specialty}</p>
+		</div>
+	</div>
+</div>
+
+<style>
+	.profile-card {
+		padding: calc(var(--about-avatar-size) * .5 + clamp(.85rem, 2.2vw, 1.45rem)) clamp(1.125rem, 4vw, 2.75rem) clamp(1.15rem, 2.4vw, 1.4rem);
+		box-shadow: 0 16px 35px -13px rgb(48 79 115 / .25), 0 3px 11px rgb(55 103 133 / .07);
+	}
+
+	.profile-avatar {
+		background: linear-gradient(150deg, #e9eff7, #d1dceb);
+		color: #a7bad2;
+		box-shadow: 0 9px 20px rgb(85 113 151 / .21);
+	}
+
+	@media (width < 48rem) {
+		.profile-card {
+			--profile-text-size: clamp(1rem, min(4.65vw, 2.4svh), 1.125rem);
+			display: flex;
+			flex: 1 0 auto;
+			flex-direction: column;
+			justify-content: center;
+			padding-block-start: calc(var(--about-avatar-size) / 2 + clamp(.85rem, 18svh - 7rem, 2.125rem));
+			padding-block-end: clamp(1.15rem, 20svh - 8rem, 2.5rem);
+		}
+
+		/* El avatar crece sobre su punto de apoyo sin ampliar el espacio reservado en el panel. */
+		.profile-avatar-frame {
+			--profile-avatar-size: calc(var(--about-avatar-size) + clamp(.25rem, 1svh - .125rem, .5rem));
+			inline-size: var(--profile-avatar-size);
+			block-size: var(--profile-avatar-size);
+		}
+
+		.profile-content {
+			display: grid;
+			gap: clamp(1.25rem, 2.9svh, 1.5rem);
+		}
+
+		.profile-heading {
+			font-size: clamp(1.875rem, 10vw, 2rem);
+		}
+
+		.profile-description,
+		.profile-signature {
+			margin-block-start: 0;
+		}
+
+		.profile-description {
+			font-size: var(--profile-text-size);
+			line-height: 1.6;
+		}
+
+		.profile-name {
+			font-size: clamp(1rem, max(var(--profile-text-size), 2.8vw), 1.125rem);
+		}
+
+		.profile-specialty {
+			font-size: clamp(.875rem, min(4.2vw, max(2.3svh, 2.4vw)), 1rem);
+		}
+	}
+</style>

@@ -1,0 +1,127 @@
+---
+// Dibuja las dos caras de una sola cinta de seda con una torsión.
+import portraitOcclusion from '../assets/hero-ribbon-occlusion.svg?url';
+import { getHeroRibbonPaths } from '../data/hero-ribbon.geometry';
+
+const ribbon = getHeroRibbonPaths();
+---
+
+<div aria-hidden="true" class="ribbon-frame pointer-events-none absolute inset-0 -z-[8]"
+	style={`--portrait-occlusion: url("${portraitOcclusion}")`}>
+	<div class="ribbon-occlusion absolute inset-0">
+		<svg viewBox="0 0 743 152" preserveAspectRatio="none"
+			class="absolute inset-x-0 bottom-0 h-[22%] w-full sm:h-[32%] md:h-[42.5%]">
+			<defs>
+				<!-- Las caras se estrechan hasta el mismo punto y cambian de orientación. -->
+				<path id="hero-silk-back" d={ribbon.back} />
+				<path id="hero-silk-front" d={ribbon.front} />
+				<path id="hero-silk-edge" d={ribbon.edge} />
+				<clipPath id="hero-silk-ribbon-clip">
+					<use href="#hero-silk-back" />
+					<use href="#hero-silk-front" />
+				</clipPath>
+
+				<linearGradient id="hero-silk-back-fill" gradientUnits="userSpaceOnUse" x1="33" y1="55" x2="22" y2="126">
+					<stop stop-color="#9bddf4" stop-opacity=".37" />
+					<stop offset=".45" stop-color="#58afce" stop-opacity=".25" />
+					<stop offset=".74" stop-color="#62c5e5" stop-opacity=".11" />
+					<stop offset="1" stop-color="#afeaff" stop-opacity=".33" />
+				</linearGradient>
+				<linearGradient id="hero-silk-front-fill" gradientUnits="userSpaceOnUse" x1="301" y1="67" x2="327" y2="130">
+					<stop stop-color="#a7e3fa" stop-opacity=".45" />
+					<stop offset=".41" stop-color="#82dbf6" stop-opacity=".28" />
+					<stop offset=".76" stop-color="#56b9dd" stop-opacity=".13" />
+					<stop offset="1" stop-color="#87d9f4" stop-opacity=".23" />
+				</linearGradient>
+				<linearGradient id="hero-silk-edge-light" gradientUnits="userSpaceOnUse" x1="0" x2="743">
+					<stop stop-color="#c7efff" stop-opacity=".33" />
+					<stop offset=".22" stop-color="#e1faff" stop-opacity=".77" />
+					<stop offset=".29" stop-color="#f4feff" stop-opacity=".94" />
+					<stop offset=".35" stop-color="#e5faff" stop-opacity=".84" />
+					<stop offset=".44" stop-color="#f4feff" />
+					<stop offset=".61" stop-color="#b9efff" stop-opacity=".26" />
+					<stop offset="1" stop-color="#b9efff" stop-opacity=".26" />
+				</linearGradient>
+				<mask id="hero-silk-light-mask" mask-type="alpha" maskUnits="userSpaceOnUse" x="-40" y="-15" width="825" height="185">
+					<rect x="-40" y="-15" width="825" height="185" fill="url(#hero-silk-edge-light)" />
+				</mask>
+				<filter id="hero-silk-sheen" filterUnits="userSpaceOnUse" x="-50" y="-25" width="850" height="210"
+					color-interpolation-filters="sRGB">
+					<feGaussianBlur stdDeviation="5" />
+				</filter>
+				<filter id="hero-silk-halo" filterUnits="userSpaceOnUse" x="-50" y="-25" width="850" height="210"
+					color-interpolation-filters="sRGB">
+					<feGaussianBlur stdDeviation="2.3" />
+				</filter>
+				<filter id="hero-silk-ambient" filterUnits="userSpaceOnUse" x="-80" y="-50" width="920" height="255"
+					color-interpolation-filters="sRGB">
+					<feGaussianBlur stdDeviation="14" />
+				</filter>
+			</defs>
+
+			<g>
+				<!-- Luz ambiental por detrás de la seda, concentrada por la máscara longitudinal. -->
+				<g mask="url(#hero-silk-light-mask)" fill="none" stroke-linecap="round">
+					<use href="#hero-silk-edge" stroke="#66dcff" stroke-width="22" opacity=".55" filter="url(#hero-silk-ambient)" />
+				</g>
+
+				<!-- El reflejo interior se recorta al ancho de la cinta. -->
+				<g clip-path="url(#hero-silk-ribbon-clip)">
+					<use href="#hero-silk-back" fill="url(#hero-silk-back-fill)" />
+					<use href="#hero-silk-front" fill="url(#hero-silk-front-fill)" />
+					<g mask="url(#hero-silk-light-mask)">
+						<use href="#hero-silk-edge" fill="none" stroke="#a7ebff" stroke-width="29" opacity=".65"
+							filter="url(#hero-silk-sheen)" />
+					</g>
+				</g>
+
+				<!-- El halo y el borde nítido comparten el recorrido, en capas separadas. -->
+				<g mask="url(#hero-silk-light-mask)" fill="none" stroke-linecap="round">
+					<use href="#hero-silk-edge" stroke="#6ae2ff" stroke-width="6" filter="url(#hero-silk-halo)" />
+					<use href="#hero-silk-edge" stroke="#effcff" stroke-width="1.45" vector-effect="non-scaling-stroke" />
+				</g>
+			</g>
+		</svg>
+	</div>
+</div>
+
+<style>
+	.ribbon-frame {
+		container-type: size;
+	}
+
+	/* Replica el encuadre de la foto para recortar solo las siluetas, incluso al redimensionar. */
+	.ribbon-occlusion {
+		--photo-width: 100cqw;
+		--photo-height: clamp(19rem, 102vw, 39rem);
+		--cover-width: max(var(--photo-width), calc(var(--photo-height) * 1199 / 1312));
+		--cover-height: calc(var(--cover-width) * 1312 / 1199);
+		--cover-x: calc((var(--photo-width) - var(--cover-width)) * .5);
+		--cover-y: calc(100cqh - var(--photo-height) + (var(--photo-height) - var(--cover-height)) * .65);
+		mask-image: linear-gradient(#000, #000), var(--portrait-occlusion);
+		mask-size: 100% 100%, var(--cover-width) var(--cover-height);
+		mask-position: 0 0, var(--cover-x) var(--cover-y);
+		mask-repeat: no-repeat;
+		mask-composite: subtract;
+	}
+
+	@media (max-width: 47.999rem) {
+		.ribbon-occlusion {
+			--cover-width: var(--hero-photo-width);
+			--cover-y: calc(100cqh + var(--hero-photo-top));
+		}
+	}
+
+	@media (min-width: 48rem) {
+		.ribbon-occlusion {
+			--photo-width: 54cqw;
+			--photo-height: 100cqh;
+			--cover-x: calc(100cqw - var(--photo-width) + (var(--photo-width) - var(--cover-width)) * .2);
+			--cover-y: calc(var(--photo-height) - var(--cover-height));
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.ribbon-occlusion { --photo-width: 46cqw; }
+	}
+</style>

@@ -1,0 +1,196 @@
+---
+// Superpone dos imágenes con un control de rango nativo sobre el mismo encuadre.
+import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons/faChevronLeft';
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons/faChevronRight';
+import CasePicture from './CasePicture.astro';
+import { TESTIMONIALS_CONTENT } from '../data/testimonials.data';
+import type { TreatmentCase } from '../types/testimonials.types';
+
+interface Props {
+	treatment: TreatmentCase;
+	index: number;
+	eager?: boolean;
+}
+
+const { treatment, index, eager } = Astro.props;
+const { before, after, compare, imagePending } = TESTIMONIALS_CONTENT.labels;
+const hasProvisionalPhotos = treatment.before?.provisional || treatment.after?.provisional;
+const showPendingCaption = !hasProvisionalPhotos && (!treatment.before || !treatment.after);
+---
+
+<div class="comparison relative min-w-0 rounded-[1.75rem] border-[.55rem] border-white bg-white shadow-[0_12px_30px_#37678524] sm:rounded-[2rem]">
+	<div data-comparison class="comparison-frame relative size-full overflow-hidden rounded-[1.15rem] sm:rounded-[1.45rem]">
+		<div class="comparison-after absolute inset-0">
+			<CasePicture picture={treatment.after} variant="after" caseIndex={index} eager={eager} />
+			<span class="comparison-label right-3 sm:right-4">{after}</span>
+		</div>
+		<div class="comparison-before absolute inset-0">
+			<CasePicture picture={treatment.before} variant="before" caseIndex={index} eager={eager} />
+			<span class="comparison-label left-3 sm:left-4">{before}</span>
+		</div>
+		<span aria-hidden="true" class="comparison-shade pointer-events-none absolute inset-x-0 bottom-0 md:hidden"></span>
+		<div class="comparison-overlay pointer-events-none md:contents">
+			{showPendingCaption && (
+				<span aria-hidden="true" class="comparison-caption absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-sky-deep">{imagePending}</span>
+			)}
+			<div class="comparison-treatment rounded-[.9rem] border border-white/25 px-3.5 py-2.5 text-white md:hidden">
+				<p class="text-[clamp(.625rem,1.25svh,.75rem)] font-medium tracking-[.12em] text-sky-light uppercase">{TESTIMONIALS_CONTENT.labels.treatment}</p>
+				<h3 class="mt-0.5 text-[clamp(1rem,2.25svh,1.25rem)] leading-tight font-bold wrap-anywhere">{treatment.title}</h3>
+			</div>
+		</div>
+		<input type="range" min="0" max="100" value="50" aria-label={compare} data-comparison-range hidden class="comparison-range" />
+		<span aria-hidden="true" class="comparison-divider"></span>
+		<span aria-hidden="true" class="comparison-handle grid place-items-center rounded-full bg-white text-sky-deep shadow-md">
+			<span class="flex size-8 items-center justify-center gap-1">
+				<FontAwesomeIcon icon={faChevronLeft} class="size-3.5" />
+				<FontAwesomeIcon icon={faChevronRight} class="size-3.5" />
+			</span>
+		</span>
+	</div>
+</div>
+
+<style>
+	.comparison {
+		min-height: 13rem;
+		aspect-ratio: 2.05;
+	}
+
+	@media (width < 48rem) {
+		.comparison {
+			display: grid;
+			flex: 1 0 auto;
+			inline-size: 100%;
+			min-block-size: clamp(10.5rem, 36svh - 2.75rem, 17rem);
+			aspect-ratio: auto;
+			border-width: clamp(.25rem, .6svh, .375rem);
+			border-radius: 1.5rem;
+		}
+
+		.comparison-frame {
+			--comparison-touch-action: pan-y pinch-zoom;
+			block-size: auto;
+			border-radius: 1.15rem;
+			background: var(--color-sky-light);
+		}
+
+		.comparison-shade {
+			height: clamp(5.75rem, 13svh, 7.5rem);
+			background: linear-gradient(transparent, #c5d2d7 38%);
+		}
+
+		.comparison-overlay {
+			position: absolute;
+			z-index: 1;
+			inset: auto clamp(.5rem, 3vw, .875rem) clamp(.5rem, 1.4svh, .875rem);
+			display: grid;
+			gap: clamp(.25rem, .9svh, .5rem);
+		}
+
+		.comparison-caption {
+			position: static;
+			translate: none;
+			justify-self: center;
+			white-space: normal;
+			text-align: center;
+			font-size: clamp(.625rem, 1.25svh, .75rem);
+		}
+
+		.comparison-treatment {
+			background: color-mix(in srgb, var(--color-ink) 61%, var(--color-sky-deep));
+			box-shadow: 0 6px 18px #0b172433;
+		}
+
+		.comparison-frame .comparison-handle {
+			top: 48%;
+			z-index: 2;
+			--handle-radius: clamp(1.25rem, 2.45svh, 1.5rem);
+		}
+
+		.comparison-frame .comparison-label {
+			font-size: clamp(.75rem, 1.45svh, .9rem);
+		}
+	}
+
+	@media (width < 48rem) and (height < 40rem) {
+		.comparison-frame .comparison-handle {
+			top: 42%;
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.comparison {
+			min-height: clamp(10rem, min(29vw, 38svh), 28rem);
+			aspect-ratio: auto;
+		}
+	}
+
+	.comparison-frame {
+		--comparison-position: 50%;
+		--handle-radius: clamp(1.5rem, 2vw, 1.75rem);
+	}
+
+	/* Las dos máscaras siguen el divisor y recortan cada foto junto con su etiqueta. */
+	.comparison-before {
+		clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0);
+	}
+
+	.comparison-after {
+		clip-path: inset(0 0 0 var(--comparison-position));
+	}
+
+	.comparison-frame:has(.comparison-range:not([hidden])) {
+		cursor: ew-resize;
+		touch-action: var(--comparison-touch-action, pan-y);
+		user-select: none;
+	}
+
+	.comparison-label {
+		position: absolute;
+		top: .8rem;
+		z-index: 1;
+		border-radius: 999px;
+		background: #fffffff5;
+		padding: .3rem clamp(.75rem, 1.4vw, 1.35rem);
+		font-size: clamp(.9rem, 1.35vw, 1.25rem);
+		font-weight: 650;
+		pointer-events: none;
+	}
+
+	.comparison-range {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		appearance: none;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.comparison-divider {
+		position: absolute;
+		inset-block: 0;
+		left: var(--comparison-position);
+		width: 3px;
+		transform: translateX(-50%);
+		background: white;
+		pointer-events: none;
+	}
+
+	.comparison-handle {
+		position: absolute;
+		top: 50%;
+		left: clamp(var(--handle-radius), var(--comparison-position), 100% - var(--handle-radius));
+		width: calc(2 * var(--handle-radius));
+		aspect-ratio: 1;
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+	}
+
+	.comparison-range:focus-visible ~ .comparison-handle {
+		outline: 3px solid var(--color-sky-deep);
+		outline-offset: -3px;
+	}
+</style>
