@@ -1,5 +1,9 @@
 // Centraliza los textos, las imágenes y el orden de los casos de la sección.
 import type { CaseImage, TreatmentCase } from '../types/testimonials.types';
+import wartBeforeImage from '@/assets/testimonials/verruga/antes.jpeg';
+import wartAfterImage from '@/assets/testimonials/verruga/despues.jpeg';
+import ingrownToeNailBeforeImage from '@/assets/testimonials/encarnado/antes.jpeg';
+import ingrownToeNailAfterImage from '@/assets/testimonials/encarnado/despues.jpeg';
 
 export const TESTIMONIALS_CONTENT = {
 	title: 'Resultados y',
@@ -26,51 +30,27 @@ export const TESTIMONIALS_CONTENT = {
 // Ambas opciones admiten PNG, JPG, WebP y AVIF. Usá provisional y credit para recursos de referencia.
 
 const callusesBefore: CaseImage = {
-	src: 'https://upload.wikimedia.org/wikipedia/commons/1/18/Calluses.jpg',
-	alt: 'Plantas de los pies con callosidades.',
+	src: wartBeforeImage,
+	alt: 'Planta del pie con verruga.',
 	provisional: true,
-	credit: {
-		author: 'Jmarchn',
-		sourceUrl: 'https://commons.wikimedia.org/wiki/File:Calluses.jpg',
-		license: 'CC BY-SA 3.0',
-		licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-	},
 };
 
 const callusesAfter: CaseImage = {
-	src: 'https://upload.wikimedia.org/wikipedia/commons/7/76/Bottom_of_feet.jpg',
-	alt: 'Vista de las plantas de dos pies.',
+	src: wartAfterImage,
+	alt: 'Planta del pie después del tratamiento de la verruga.',
 	provisional: true,
-	credit: {
-		author: 'Candy Lee',
-		sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bottom_of_feet.jpg',
-		license: 'CC BY 2.0',
-		licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
-	},
 };
 
 const ingrownBefore: CaseImage = {
-	src: 'https://upload.wikimedia.org/wikipedia/commons/0/0d/Vandenbosbefore.JPG',
+	src: ingrownToeNailBeforeImage,
 	alt: 'Dedo gordo con una uña encarnada.',
 	provisional: true,
-	credit: {
-		author: 'Flydochc',
-		sourceUrl: 'https://commons.wikimedia.org/wiki/File:Vandenbosbefore.JPG',
-		license: 'CC BY-SA 3.0',
-		licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-	},
 };
 
 const ingrownAfter: CaseImage = {
-	src: 'https://upload.wikimedia.org/wikipedia/commons/3/39/Vandenbosafter.jpg',
+	src: ingrownToeNailAfterImage,
 	alt: 'Dedo gordo después del procedimiento de Vandenbos.',
 	provisional: true,
-	credit: {
-		author: 'Flydochc',
-		sourceUrl: 'https://commons.wikimedia.org/wiki/File:Vandenbosafter.jpg',
-		license: 'CC BY-SA 3.0',
-		licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-	},
 };
 
 const fungusBefore: CaseImage = {
@@ -103,16 +83,16 @@ const fungusAfter: CaseImage = {
 // Usá isDemo para identificar los perfiles, comentarios y valoraciones ficticios.
 // Agregá, quitá o reordená entradas en esta lista. Cada id debe ser único.
 export const TREATMENT_CASES: readonly TreatmentCase[] = [
-	{
+		{
 		id: 'calluses',
-		title: 'Durezas y grietas',
-		description: 'Cuidado de la piel engrosada y de los talones agrietados.',
+		title: 'verruga plantar mosaico',
+		description: 'Infección por HPV que provoca múltiples verrugas plantares agrupadas.',
 		before: callusesBefore,
 		after: callusesAfter,
 		thumbnail: callusesAfter,
 		patient: {
-			name: 'Laura M.',
-			avatar: { src: 'https://api.dicebear.com/9.x/personas/svg?seed=Laura', alt: '' },
+			name: 'Mariana Gómez.',
+			avatar: { src: 'https://randomuser.me/api/portraits/women/41.jpg', alt: '' },
 			comment: 'Excelente atención, muy amable y profesional. Mis pies se sienten mucho más suaves y cómodos al caminar',
 			rating: 5,
 			isDemo: true,
@@ -121,13 +101,13 @@ export const TREATMENT_CASES: readonly TreatmentCase[] = [
 	{
 		id: 'ingrown-nail',
 		title: 'Uña encarnada',
-		description: 'Atención podológica del borde de la uña.',
+		description: 'La onicocriptosis es cuando el borde de la uña se clava en la piel, causando dolor e inflamación.',
 		before: ingrownBefore,
 		after: ingrownAfter,
 		thumbnail: ingrownAfter,
 		patient: {
-			name: 'Carlos R.',
-			avatar: { src: 'https://api.dicebear.com/9.x/personas/svg?seed=Carlos', alt: '' },
+			name: 'Martín Rodríguez',
+			avatar: { src: 'https://randomuser.me/api/portraits/men/32.jpg', alt: '' },
 			comment: 'Me explicó todo el procedimiento con mucha paciencia. Me sentí cómodo durante toda la consulta',
 			rating: 5,
 			isDemo: true,
@@ -141,8 +121,8 @@ export const TREATMENT_CASES: readonly TreatmentCase[] = [
 		after: fungusAfter,
 		thumbnail: fungusAfter,
 		patient: {
-			name: 'Patricia G.',
-			avatar: { src: 'https://api.dicebear.com/9.x/personas/svg?seed=Patricia', alt: '' },
+			name: 'Silvia Fernández',
+			avatar: { src: 'https://randomuser.me/api/portraits/women/65.jpg', alt: '' },
 			comment: 'Muy buena atención y dedicación. Me brindó recomendaciones claras para continuar con el cuidado de mis uñas en casa',
 			rating: 5,
 			isDemo: true,
