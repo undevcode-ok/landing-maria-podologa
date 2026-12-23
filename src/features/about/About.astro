@@ -1,6 +1,7 @@
 ---
 // Compone el panel, la presentación y las capas decorativas de Sobre mí.
 import AboutMonogram from './components/AboutMonogram.astro';
+import AboutGallery from './components/AboutGallery.astro';
 import AboutProfileCard from './components/AboutProfileCard.astro';
 ---
 
@@ -14,6 +15,7 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 			</div>
 		</div>
 	</div>
+	<AboutGallery />
 </section>
 
 <script>
@@ -96,26 +98,31 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 		}
 	}
 
+	/* Celular: una sola tarjeta y el monograma como firma abajo a la derecha. */
 	@media (width < 48rem) {
 		.about {
-			display: flex;
-			flex-direction: column;
-			min-block-size: 100svh;
-			padding-block: clamp(.625rem, 1.75svh, 1.375rem);
+			padding-block: 1.25rem 2rem;
 		}
 
-		/* El monograma queda dentro de la sección y su base sigue apoyada sobre el panel. */
 		.about-stage {
-			--about-mark-overhang: 0px;
-			--about-mark-width: clamp(7rem, max(9.5rem, 33vw) - max(0px, 46rem - 100svh) * .375, 25rem);
-			display: flex;
-			flex: 1 0 auto;
-			flex-direction: column;
+			padding-top: 0;
+		}
+
+		.about-stage :global(.about-mark) {
+			inset: auto .75rem 1rem auto;
+			width: 7.5rem;
+			translate: none;
 		}
 
 		.about-panel {
-			flex: 1 0 auto;
-			padding-block: clamp(1rem, 14svh - 4.5rem, 3.75rem);
+			padding: 0;
+			border: 0;
+			background: none;
+			box-shadow: none;
+		}
+
+		.about-panel > div {
+			padding-top: 0;
 		}
 	}
 </style>

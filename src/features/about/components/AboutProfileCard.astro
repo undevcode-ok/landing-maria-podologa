@@ -4,6 +4,7 @@ import BrandMark from '@/lib/components/BrandMark.astro';
 import { ABOUT_DATA } from '../data/about.data';
 
 const { title, description, name, specialty, profileImage } = ABOUT_DATA;
+const paragraphs = description.split('\n\n');
 ---
 
 <div data-about-card class="profile-card relative mx-auto w-full max-w-[36rem] rounded-[clamp(1.4rem,4vw,2.5rem)] bg-white">
@@ -21,12 +22,14 @@ const { title, description, name, specialty, profileImage } = ABOUT_DATA;
 	</div>
 
 	<div class="profile-content md:contents">
-		<div class="md:contents">
+		<div class="profile-title md:contents">
 			<span aria-hidden="true" class="mb-3 block h-1.5 w-10 rounded-full bg-sky-deep sm:w-13"></span>
 			<h2 id="about-heading" class="profile-heading text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold tracking-[-.045em]">{title}</h2>
 		</div>
 
-		<p class="profile-description mt-4 max-w-[29rem] whitespace-pre-line leading-relaxed wrap-anywhere text-ink/80">{description}</p>
+		<p class="profile-description mt-4 max-w-[29rem] whitespace-pre-line leading-relaxed wrap-anywhere text-ink/80">{paragraphs.map((text, index) => (
+			<Fragment>{index > 0 && <Fragment><br class="md:hidden" /><br class="md:hidden" /></Fragment>}{text}</Fragment>
+		))}</p>
 
 		<div class="profile-signature mt-5 wrap-anywhere">
 			<p class="profile-name text-base font-semibold tracking-tight sm:text-xl">{name}</p>
@@ -47,49 +50,47 @@ const { title, description, name, specialty, profileImage } = ABOUT_DATA;
 		box-shadow: 0 9px 20px rgb(85 113 151 / .21);
 	}
 
+	/* Celular: título a la izquierda, foto cuadrada a la derecha y firma al pie. */
 	@media (width < 48rem) {
 		.profile-card {
-			--profile-text-size: clamp(1rem, min(4.65vw, 2.4svh), 1.125rem);
+			--photo-size: clamp(6.5rem, 32vw, 8.5rem);
+			padding: 1.25rem 1.25rem 1.5rem;
+		}
+
+		.profile-avatar-frame {
+			top: 1.25rem;
+			right: 1.25rem;
+			left: auto;
+			translate: none;
+			width: var(--photo-size);
+			height: var(--photo-size);
+		}
+
+		.profile-avatar {
+			border: 0;
+			border-radius: 1.25rem;
+			background: #090909;
+		}
+
+		.profile-title {
 			display: flex;
-			flex: 1 0 auto;
 			flex-direction: column;
 			justify-content: center;
-			padding-block-start: calc(var(--about-avatar-size) / 2 + clamp(.85rem, 18svh - 7rem, 2.125rem));
-			padding-block-end: clamp(1.15rem, 20svh - 8rem, 2.5rem);
-		}
-
-		/* El avatar crece sobre su punto de apoyo sin ampliar el espacio reservado en el panel. */
-		.profile-avatar-frame {
-			--profile-avatar-size: calc(var(--about-avatar-size) + clamp(.25rem, 1svh - .125rem, .5rem));
-			inline-size: var(--profile-avatar-size);
-			block-size: var(--profile-avatar-size);
-		}
-
-		.profile-content {
-			display: grid;
-			gap: clamp(1.25rem, 2.9svh, 1.5rem);
-		}
-
-		.profile-heading {
-			font-size: clamp(1.875rem, 10vw, 2rem);
-		}
-
-		.profile-description,
-		.profile-signature {
-			margin-block-start: 0;
+			min-height: var(--photo-size);
 		}
 
 		.profile-description {
-			font-size: var(--profile-text-size);
-			line-height: 1.6;
+			margin-top: 1.25rem;
+			font-size: 1rem;
 		}
 
-		.profile-name {
-			font-size: clamp(1rem, max(var(--profile-text-size), 2.8vw), 1.125rem);
-		}
-
-		.profile-specialty {
-			font-size: clamp(.875rem, min(4.2vw, max(2.3svh, 2.4vw)), 1rem);
+		/* Reserva la esquina derecha para la firma metálica. */
+		.profile-signature {
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			min-height: 7.5rem;
+			padding-right: 8rem;
 		}
 	}
 </style>

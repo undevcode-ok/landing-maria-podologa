@@ -1,0 +1,45 @@
+---
+// Carrusel deslizable de fotos para celular, basado en scroll-snap nativo.
+import { Image } from 'astro:assets';
+import { ABOUT_GALLERY } from '../data/about.data';
+---
+
+<div class="mt-6 md:hidden" role="region" aria-label="Fotos del consultorio">
+	<ul data-gallery class="flex snap-x snap-mandatory scroll-px-[4%] gap-3 overflow-x-auto px-[4%] [scrollbar-width:none]">
+		{ABOUT_GALLERY.map(({ caption, src }) => (
+			<li class="w-[78%] shrink-0 snap-start">
+				<figure class="relative aspect-4/5 overflow-hidden rounded-3xl bg-linear-160 from-sky-light to-sky-mid">
+					{src
+						? <Image src={src} alt={caption} width={800} class="absolute inset-0 size-full object-cover" />
+						: <span class="grid size-full place-items-center text-sm font-medium text-ink/60">Tu foto acá</span>}
+					<figcaption class="absolute inset-x-3 bottom-3 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink">{caption}</figcaption>
+				</figure>
+			</li>
+		))}
+	</ul>
+	<div class="mt-2 flex justify-center">
+		{ABOUT_GALLERY.map(({ caption }, index) => (
+			<button type="button" data-dot aria-label={`Ver foto: ${caption}`} aria-current={index === 0 ? 'true' : 'false'} class="group grid size-8 place-items-center outline-sky-deep">
+				<span class="h-2 w-2 rounded-full bg-sky-light transition-all group-aria-[current=true]:w-6 group-aria-[current=true]:bg-sky-deep"></span>
+			</button>
+		))}
+	</div>
+</div>
+
+<script>
+	const track = document.querySelector<HTMLElement>('[data-gallery]');
+	const dots = [...document.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+	const slides = [...(track?.children ?? [])] as HTMLElement[];
+
+	// Marca el punto de la foto visible; al final del recorrido marca la última.
+	track?.addEventListener('scroll', () => {
+		const step = (slides[1]?.offsetLeft ?? 0) - (slides[0]?.offsetLeft ?? 0);
+		const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2;
+		const active = atEnd ? slides.length - 1 : Math.round(track.scrollLeft / step);
+		dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === active)));
+	}, { passive: true });
+
+	dots.forEach((dot, index) => dot.addEventListener('click', () => {
+		slides[index]?.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'start' });
+	}));
+</script>
