@@ -1,6 +1,7 @@
 ---
 // Compone el panel, la presentación y las capas decorativas de Sobre mí.
 import AboutMonogram from './components/AboutMonogram.astro';
+import AboutDesktopGrid from './components/AboutDesktopGrid.astro';
 import AboutGallery from './components/AboutGallery.astro';
 import AboutProfileCard from './components/AboutProfileCard.astro';
 ---
@@ -13,6 +14,7 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 			<div class="w-full pt-[calc(var(--about-avatar-size)/2)] max-md:flex max-md:flex-col max-md:self-stretch">
 				<AboutProfileCard />
 			</div>
+			<AboutDesktopGrid />
 		</div>
 	</div>
 	<AboutGallery />
@@ -106,6 +108,7 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 
 		.about-stage {
 			padding-top: 0;
+			min-height: 0;
 		}
 
 		.about-stage :global(.about-mark) {
@@ -123,6 +126,55 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 
 		.about-panel > div {
 			padding-top: 0;
+		}
+	}
+
+	/* Escritorio: tarjeta a la izquierda y fotos a la derecha. */
+	@media (width >= 80rem) {
+		.about-stage {
+			--card-column: calc((100% - 2 * var(--panel-space) - 1.5rem - 2px) * 6 / 15);
+			--mark-size: clamp(6rem, 17svh, 10rem);
+			--panel-space: clamp(.75rem, 2svh, 1.5rem);
+			flex: 1;
+			min-height: 0;
+			/* Mismos bordes que el logo y el botón de turno del navbar. */
+			width: calc(min(100%, var(--container-landing)) - 2 * var(--landing-aligned-gutter, var(--spacing-landing-gutter)));
+			max-width: none;
+			padding-top: 0;
+		}
+
+		.about-panel {
+			grid-template-columns: minmax(0, 6fr) minmax(0, 9fr);
+			place-items: stretch;
+			gap: 1.5rem;
+			height: 100%;
+			grid-template-rows: minmax(0, 1fr);
+			padding: var(--panel-space);
+		}
+
+		.about-panel > div {
+			padding-top: 0;
+		}
+
+		.about-stage :global(.about-mark) {
+			top: auto;
+			right: auto;
+			bottom: calc(var(--panel-space) + .75rem);
+			left: calc(var(--panel-space) + var(--card-column) - var(--mark-size) - .75rem);
+			width: var(--mark-size);
+			translate: none;
+		}
+	}
+
+	/* Escritorio: la sección ocupa exactamente una pantalla, debajo del navbar. */
+	@media (width >= 80rem) {
+		.about {
+			display: flex;
+			flex-direction: column;
+			height: 100svh;
+			min-height: 36rem;
+			padding-block: 5.75rem clamp(.75rem, 2.5svh, 1.75rem);
+			scroll-margin-block-start: 0;
 		}
 	}
 </style>

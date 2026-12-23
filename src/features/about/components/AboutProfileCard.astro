@@ -8,6 +8,11 @@ const paragraphs = description.split('\n\n');
 ---
 
 <div data-about-card class="profile-card relative mx-auto w-full max-w-[36rem] rounded-[clamp(1.4rem,4vw,2.5rem)] bg-white">
+	<div class="desktop-cover">
+		<img src="/profile.png" alt="María Elena Juárez con su ambo azul" width="1254" height="1254"
+			loading="lazy" decoding="async" class="size-full object-cover object-[50%_12%]" />
+	</div>
+
 	<div
 		class="profile-avatar-frame pointer-events-none absolute top-0 left-1/2 z-10 size-(--about-avatar-size) -translate-1/2"
 	>
@@ -27,9 +32,13 @@ const paragraphs = description.split('\n\n');
 			<h2 id="about-heading" class="profile-heading text-[clamp(2rem,4vw,3rem)] leading-tight font-semibold tracking-[-.045em]">{title}</h2>
 		</div>
 
-		<p class="profile-description mt-4 max-w-[29rem] whitespace-pre-line leading-relaxed wrap-anywhere text-ink/80">{paragraphs.map((text, index) => (
+		<p class="profile-description mt-4 max-w-[29rem] whitespace-pre-line leading-relaxed wrap-anywhere text-ink/80 xl:hidden">{paragraphs.map((text, index) => (
 			<Fragment>{index > 0 && <Fragment><br class="md:hidden" /><br class="md:hidden" /></Fragment>}{text}</Fragment>
 		))}</p>
+
+		<div class="full-text hidden text-ink/80 xl:block">
+			{paragraphs.map((text) => <p>{text}</p>)}
+		</div>
 
 		<div class="profile-signature mt-5 wrap-anywhere">
 			<p class="profile-name text-base font-semibold tracking-tight sm:text-xl">{name}</p>
@@ -91,6 +100,88 @@ const paragraphs = description.split('\n\n');
 			justify-content: flex-end;
 			min-height: 7.5rem;
 			padding-right: 8rem;
+		}
+	}
+
+	.desktop-cover {
+		display: none;
+	}
+
+	/* Escritorio: retrato como portada, primer párrafo con «Leer más» y firma al pie. */
+	@media (width >= 80rem) {
+		.profile-card {
+			display: flex;
+			flex-direction: column;
+			height: 100%;
+			max-width: none;
+			overflow: hidden;
+			padding: 0;
+		}
+
+		.desktop-cover {
+			display: block;
+			height: 17rem;
+			flex: none;
+		}
+
+		.profile-avatar-frame {
+			display: none;
+		}
+
+		.profile-content {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			padding: 1.25rem 1.75rem 1.5rem;
+		}
+
+		.profile-signature {
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			min-height: 7.5rem;
+			margin-top: auto;
+			padding-right: 8rem;
+		}
+	}
+
+	/* Escritorio: todo el texto visible; la portada ocupa el alto que sobra. */
+	@media (width >= 80rem) {
+		.profile-card {
+			min-height: 0;
+		}
+
+		.desktop-cover {
+			flex: 1 1 0;
+			height: auto;
+			min-height: 0;
+		}
+
+		.profile-content {
+			flex: none;
+			padding: clamp(.5rem, 1.6svh, 1.25rem) 1.5rem clamp(.5rem, 1.6svh, 1.25rem);
+		}
+
+		.profile-content .profile-title > span {
+			margin-bottom: clamp(.25rem, 1svh, .75rem);
+		}
+
+		.profile-heading {
+			font-size: clamp(1.5rem, 4.4svh, 3rem);
+		}
+
+		.full-text {
+			display: grid;
+			gap: .5em;
+			margin-top: clamp(.375rem, 1.4svh, 1rem);
+			font-size: clamp(.75rem, 1.65svh, 1rem);
+			line-height: 1.45;
+		}
+
+		.profile-signature {
+			min-height: calc(clamp(6rem, 17svh, 10rem) * .92);
+			margin-top: .25rem;
+			padding-right: clamp(6rem, 17svh, 10rem);
 		}
 	}
 </style>

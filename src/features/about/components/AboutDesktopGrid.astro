@@ -1,0 +1,18 @@
+---
+// Grilla de 2x2 con las fotos del consultorio, solo para escritorio.
+import { Image } from 'astro:assets';
+import { ABOUT_GALLERY } from '../data/about.data';
+---
+
+<ul class="hidden grid-cols-2 grid-rows-2 gap-5 xl:grid" aria-label="Fotos del consultorio">
+	{ABOUT_GALLERY.map(({ caption, src }) => (
+		<li class="min-h-0">
+			<figure class="relative size-full overflow-hidden rounded-3xl bg-linear-160 from-sky-light to-sky-mid">
+				{src
+					? <Image src={src} alt={caption} width={900} class="absolute inset-0 size-full object-cover" />
+					: <span class="grid size-full place-items-center text-sm font-medium text-ink/60">Tu foto acá</span>}
+				<figcaption class="absolute inset-x-3 bottom-3 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink">{caption}</figcaption>
+			</figure>
+		</li>
+	))}
+</ul>
