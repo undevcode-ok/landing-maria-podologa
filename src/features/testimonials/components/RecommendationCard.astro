@@ -1,52 +1,75 @@
 ---
-// Presenta la valoración, el testimonio y la información del tratamiento.
+// Tarjeta de opiniones: muestra las reseñas de Google de a una, sin depender del tratamiento.
 import FontAwesomeIcon from '@/lib/components/FontAwesomeIcon.astro';
 import { faStar } from '@fortawesome/free-solid-svg-icons/faStar';
-import CasePicture from './CasePicture.astro';
-import { TESTIMONIALS_CONTENT } from '../data/testimonials.data';
-import type { TreatmentCase } from '../types/testimonials.types';
+import { REVIEWS, REVIEWS_LINK } from '@/features/reviews/reviews.data';
 
-interface Props {
-	treatment: TreatmentCase;
-	index: number;
-	total: number;
+let reviews = REVIEWS.filter(({ name, text }) => name && text);
+// Mientras no haya ninguna, en desarrollo se ven opiniones de muestra.
+if (!reviews.length && import.meta.env.DEV) {
+	reviews = [1, 2, 3].map((number) => ({ name: `Muestra ${number}`, rating: 5, text: 'Acá va el comentario que pegues en reviews.data.ts.' }));
 }
-
-const { treatment, index, total } = Astro.props;
-const { patient } = treatment;
-const labels = TESTIMONIALS_CONTENT.labels;
-const stars = patient.rating === null ? null : Math.max(0, Math.min(5, Math.round(patient.rating)));
-const initials = patient.name.trim().split(/\s+/).slice(0, 2).map((name) => name.charAt(0)).join('').toUpperCase();
-const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+const pad = (number: number) => String(number).padStart(2, '0');
 ---
 
-<article class="recommendation flex min-w-0 flex-col justify-center rounded-[1.75rem] bg-white p-[clamp(1.3rem,2.7vw,2.9rem)] shadow-[0_12px_30px_#37678518] sm:rounded-[2rem]">
-	<div class="recommendation-rating flex flex-wrap items-center gap-x-3 gap-y-1">
-		<div class="recommendation-stars flex gap-1 text-amber-500" aria-hidden="true">
-			{Array.from({ length: 5 }, (_, index) => (
-				<FontAwesomeIcon icon={faStar} class="size-6 sm:size-7" outline={stars === null || index >= stars} />
-			))}
-		</div>
-		{stars === null ? <span class="recommendation-rating-pending text-xs font-medium text-sky-deep">{labels.ratingPending}</span> : <span class="sr-only">{stars} de 5 estrellas</span>}
-	</div>
-	<div class="recommendation-quote relative mt-5 min-h-[4rem] ps-5 text-[clamp(1rem,1.65vw,1.5rem)] leading-snug wrap-anywhere sm:ps-7">
-		<span aria-hidden="true" class="absolute -top-1 left-0 font-serif text-5xl leading-none text-sky-light">“</span>
-		{patient.comment ? <blockquote class="inline">{patient.comment}</blockquote> : <p class="inline text-sky-deep">{labels.commentPending}</p>}
-		<span aria-hidden="true" class="ms-1 align-middle font-serif text-4xl leading-none text-sky-light">”</span>
-	</div>
-	<div class="recommendation-patient mt-5 flex items-start gap-3 sm:mt-7 sm:gap-4">
-		<div class="recommendation-avatar relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-full bg-accent/70 font-semibold text-sky-deep sm:size-14">
-			{!patient.avatar && initials ? <span aria-hidden="true">{initials}</span> : <CasePicture picture={patient.avatar} variant="avatar" />}
-		</div>
-		<div class="recommendation-identity min-w-0 flex-1 wrap-anywhere">
-			<p class="recommendation-name border-b border-sky-light pb-2 text-lg font-semibold sm:text-xl">{patient.name || labels.patientPending}</p>
-			<p class="recommendation-treatment mt-2 text-sm text-sky-deep max-md:hidden sm:text-base"><strong class="font-semibold text-ink">{labels.treatment}:</strong> {treatment.title}</p>
-		</div>
-	</div>
-	<span aria-hidden="true" class="recommendation-position self-start text-[clamp(.625rem,1.4svh,.8125rem)] whitespace-nowrap text-sky-deep tabular-nums md:hidden">{position}</span>
-</article>
+{reviews.length > 0 && (
+	<article data-review-card aria-label="Opiniones de pacientes" class="recommendation grid min-w-0 rounded-[1.75rem] bg-white p-[clamp(1.3rem,2.7vw,2.9rem)] shadow-[0_12px_30px_#37678518] sm:rounded-[2rem]">
+		{reviews.map(({ name, rating, text, photo }, index) => (
+			<div data-review class:list={['recommendation-slide col-start-1 row-start-1 flex min-w-0 flex-col justify-center transition-[opacity,visibility] duration-700', index > 0 && 'invisible opacity-0']}>
+				<div class="recommendation-rating flex flex-wrap items-center gap-x-3 gap-y-1">
+					<div class="recommendation-stars flex gap-1 text-amber-500" aria-hidden="true">
+						{Array.from({ length: 5 }, (_, star) => <FontAwesomeIcon icon={faStar} class="size-6 sm:size-7" outline={star >= rating} />)}
+					</div>
+					<span class="sr-only">{rating} de 5 estrellas</span>
+				</div>
+				<div class="recommendation-quote relative mt-5 min-h-[4rem] ps-5 text-[clamp(1rem,1.65vw,1.5rem)] leading-snug wrap-anywhere sm:ps-7">
+					<span aria-hidden="true" class="absolute -top-1 left-0 font-serif text-5xl leading-none text-sky-light">“</span>
+					<blockquote class="inline">{text}</blockquote>
+					<span aria-hidden="true" class="ms-1 align-middle font-serif text-4xl leading-none text-sky-light">”</span>
+				</div>
+				<div class="recommendation-patient mt-5 flex items-start gap-3 sm:mt-7 sm:gap-4">
+					<div class="recommendation-avatar grid size-12 shrink-0 place-items-center rounded-full bg-accent/70 font-semibold text-sky-deep sm:size-14">
+						{photo
+							? <img src={photo} alt="" width="56" height="56" loading="lazy" decoding="async" class="size-full rounded-full object-cover" />
+							: <span aria-hidden="true">{name.charAt(0).toUpperCase()}</span>}
+					</div>
+					<div class="recommendation-identity min-w-0 flex-1 wrap-anywhere">
+						<p class="recommendation-name border-b border-sky-light pb-2 text-lg font-semibold sm:text-xl">{name}</p>
+						<p class="recommendation-treatment mt-2 text-sm text-sky-deep max-md:hidden sm:text-base">
+							<a href={REVIEWS_LINK} target="_blank" rel="noopener" class="underline underline-offset-4">Reseña publicada en Google</a>
+						</p>
+					</div>
+				</div>
+				<span aria-hidden="true" class="recommendation-position self-start text-[clamp(.625rem,1.4svh,.8125rem)] whitespace-nowrap text-sky-deep tabular-nums md:hidden">{pad(index + 1)} / {pad(reviews.length)}</span>
+			</div>
+		))}
+	</article>
+)}
+
+<script>
+	// Cambia de opinión cada 6 segundos; se detiene mientras se lee.
+	const card = document.querySelector<HTMLElement>('[data-review-card]');
+	const slides = [...(card?.querySelectorAll<HTMLElement>('[data-review]') ?? [])];
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	let current = 0;
+
+	if (card && slides.length > 1) {
+		setInterval(() => {
+			if (reduced.matches || document.hidden || card.matches(':hover, :focus-within')) return;
+			slides[current]?.classList.add('invisible', 'opacity-0');
+			current = (current + 1) % slides.length;
+			slides[current]?.classList.remove('invisible', 'opacity-0');
+		}, 6000);
+	}
+</script>
 
 <style>
+	/* La tarjeta queda fija al cambiar de tratamiento; solo rota el comentario. */
+	.recommendation {
+		opacity: 1 !important;
+		translate: none !important;
+	}
+
 	@media (width >= 64rem) and (height < 48rem) {
 		.recommendation {
 			padding-block: clamp(.625rem, 2.3svh, 1.3rem);
@@ -79,12 +102,16 @@ const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padSta
 
 	@media (width < 48rem) {
 		.recommendation {
+			padding: clamp(.625rem, 1.5svh, .9375rem);
+			border-radius: 1.25rem;
+		}
+
+		.recommendation-slide {
 			display: grid;
+			align-content: center;
 			grid-template-columns: auto minmax(0, 1fr) auto;
 			align-items: center;
 			gap: .125rem clamp(.5rem, 3vw, .875rem);
-			padding: clamp(.625rem, 1.5svh, .9375rem);
-			border-radius: 1.25rem;
 		}
 
 		/* Comparte el avatar y la valoración con escritorio y los reúne en la cabecera mobile. */

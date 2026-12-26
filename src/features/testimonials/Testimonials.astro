@@ -6,7 +6,7 @@ import TreatmentIndicators from './components/TreatmentIndicators.astro';
 import TreatmentSelector from './components/TreatmentSelector.astro';
 import { TESTIMONIALS_CONTENT, TREATMENT_CASES } from './data/testimonials.data';
 
-const { title, highlight, description } = TESTIMONIALS_CONTENT;
+const { title, highlight } = TESTIMONIALS_CONTENT;
 const [firstTreatment] = TREATMENT_CASES;
 ---
 
@@ -17,16 +17,14 @@ const [firstTreatment] = TREATMENT_CASES;
 				<h2 id="testimonials-heading" data-testimonials-intro class="section-heading">
 					{title} <em class="text-sky-deep">{highlight}</em>
 				</h2>
-				<p data-testimonials-intro class="testimonials-description mx-auto mt-3 max-w-[86ch] text-[clamp(.95rem,1.5vw,1.3rem)] leading-snug text-ink/75">{description}</p>
 			</header>
 			<div data-treatment-panel class="testimonials-grid">
 				<BeforeAfter treatment={firstTreatment} index={0} />
-				<RecommendationCard treatment={firstTreatment} index={0} total={TREATMENT_CASES.length} />
+				<RecommendationCard />
 			</div>
 			{TREATMENT_CASES.map((treatment, index) => (
 				<template data-treatment-template={index}>
 					<BeforeAfter treatment={treatment} index={index} eager />
-					<RecommendationCard treatment={treatment} index={index} total={TREATMENT_CASES.length} />
 				</template>
 			))}
 			<TreatmentSelector treatments={TREATMENT_CASES} />

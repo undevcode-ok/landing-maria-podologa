@@ -77,7 +77,9 @@ export function setupTestimonials(): void {
 		if (index === selected) return;
 
 		const direction = Math.sign(index - selected);
-		panel.replaceChildren(template.content.cloneNode(true));
+		// Conserva la tarjeta de opiniones, que rota por su cuenta.
+		const reviews = panel.querySelector('[data-review-card]');
+		panel.replaceChildren(template.content.cloneNode(true), ...(reviews ? [reviews] : []));
 		selected = index;
 		enableComparison();
 		options.forEach((button, buttonIndex) => button.setAttribute('aria-pressed', String(buttonIndex === index)));
