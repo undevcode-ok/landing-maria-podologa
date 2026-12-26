@@ -46,6 +46,17 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 	animateAbout();
 </script>
 
+<script>
+	// Activa el acercamiento de las fotos cada vez que la sección entra en pantalla.
+	const about = document.querySelector('.about');
+	if (about) {
+		new IntersectionObserver(([entry]) => {
+			if (entry && entry.intersectionRatio >= .5) about.setAttribute('data-zoom', '');
+			else if (!entry?.isIntersecting) about.removeAttribute('data-zoom');
+		}, { threshold: [0, .5] }).observe(about);
+	}
+</script>
+
 <style>
 	.about-stage {
 		--about-mark-width: clamp(9.5rem, 33vw, 25rem);
@@ -175,6 +186,35 @@ import AboutProfileCard from './components/AboutProfileCard.astro';
 			min-height: 36rem;
 			padding-block: 5.75rem clamp(.75rem, 2.5svh, 1.75rem);
 			scroll-margin-block-start: 0;
+		}
+	}
+
+	/* Acercamiento de las fotos: solo escritorio y si la persona no pidió reducir el movimiento. */
+	@media (width >= 80rem) and (prefers-reduced-motion: no-preference) {
+		.about :global(.desktop-cover) {
+			overflow: hidden;
+		}
+
+		.about :global(:is(.desktop-cover, figure) img) {
+			transform-origin: 50% 30%;
+			transition: scale 2.4s cubic-bezier(.22, .61, .36, 1);
+		}
+
+		/* Las fotos se acercan una después de otra. */
+		.about[data-zoom] :global(:is(.desktop-cover, figure) img) {
+			scale: 1.08;
+		}
+
+		.about[data-zoom] :global(li:nth-child(1) img) { transition-delay: .15s; }
+		.about[data-zoom] :global(li:nth-child(2) img) { transition-delay: .3s; }
+		.about[data-zoom] :global(li:nth-child(3) img) { transition-delay: .45s; }
+		.about[data-zoom] :global(li:nth-child(4) img) { transition-delay: .6s; }
+
+		/* Al pasar el mouse, la foto se acerca un poco más. */
+		.about[data-zoom] :global(:is(.desktop-cover, figure):hover img) {
+			scale: 1.16;
+			transition-duration: .7s;
+			transition-delay: 0s;
 		}
 	}
 </style>
