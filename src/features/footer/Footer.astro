@@ -1,5 +1,6 @@
 ---
 // Compone el cierre de la landing con la identidad, los enlaces y el monograma.
+import AmbientParticles from '@/lib/components/AmbientParticles.astro';
 import { Image } from 'astro:assets';
 import BrandMark from '@/lib/components/BrandMark.astro';
 import BookingButton from '@/lib/components/BookingButton.astro';
@@ -16,6 +17,7 @@ const hasContactColumn = FOOTER_COLUMNS.some(({ id }) => id === 'contact');
 
 <footer data-footer class="footer relative isolate overflow-clip text-white">
 	<FooterWaves />
+	<AmbientParticles variant="hero" count={24} active />
 	<div class="mx-auto w-full max-w-landing px-landing-aligned">
 		<div class:list={['footer-content relative isolate grid gap-x-10 gap-y-6 md:gap-y-7', FOOTER_COLUMNS.length && 'lg:grid-cols-[minmax(0,1.55fr)_minmax(0,2fr)]']}>
 			<FooterMonogram monogram={FOOTER_MONOGRAM} />

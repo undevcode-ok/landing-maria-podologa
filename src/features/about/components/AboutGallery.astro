@@ -5,9 +5,9 @@ import { ABOUT_GALLERY } from '../data/about.data';
 ---
 
 <div class="mt-6 md:hidden" role="region" aria-label="Fotos del consultorio">
-	<ul data-gallery class="flex snap-x snap-mandatory scroll-px-[4%] gap-3 overflow-x-auto px-[4%] [scrollbar-width:none]">
+	<ul data-gallery class="flex snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain px-[4%] [scrollbar-width:none]">
 		{ABOUT_GALLERY.map(({ caption, src }) => (
-			<li class="w-[78%] shrink-0 snap-start">
+			<li class="w-full shrink-0 snap-center snap-always">
 				<figure class="relative aspect-4/5 overflow-hidden rounded-3xl bg-linear-160 from-sky-light to-sky-mid">
 					{src
 						? <Image src={src} alt={caption} width={800} class="absolute inset-0 size-full object-cover" />
@@ -40,6 +40,6 @@ import { ABOUT_GALLERY } from '../data/about.data';
 	}, { passive: true });
 
 	dots.forEach((dot, index) => dot.addEventListener('click', () => {
-		slides[index]?.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'start' });
+		slides[index]?.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
 	}));
 </script>
