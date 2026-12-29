@@ -30,25 +30,25 @@ export const TESTIMONIALS_CONTENT = {
 // Ambas opciones admiten PNG, JPG, WebP y AVIF. Usá provisional y credit para recursos de referencia.
 
 const callusesBefore: CaseImage = {
-	src: wartBeforeImage,
+	src: '/testimonials/verruga/antes.webp',
 	alt: 'Planta del pie con verruga.',
 	provisional: true,
 };
 
 const callusesAfter: CaseImage = {
-	src: wartAfterImage,
+	src: '/testimonials/verruga/despues.webp',
 	alt: 'Planta del pie después del tratamiento de la verruga.',
 	provisional: true,
 };
 
 const ingrownBefore: CaseImage = {
-	src: ingrownToeNailBeforeImage,
+	src: '/testimonials/encarnado/antes.webp',
 	alt: 'Dedo gordo con una uña encarnada.',
 	provisional: true,
 };
 
 const ingrownAfter: CaseImage = {
-	src: ingrownToeNailAfterImage,
+	src: '/testimonials/encarnado/despues.webp',
 	alt: 'Dedo gordo después del procedimiento de Vandenbos.',
 	provisional: true,
 };

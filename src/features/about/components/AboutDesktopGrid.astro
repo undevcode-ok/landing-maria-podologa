@@ -1,6 +1,5 @@
 ---
 // Grilla de 2x2 con las fotos del consultorio, solo para escritorio.
-import { Image } from 'astro:assets';
 import { ABOUT_GALLERY } from '../data/about.data';
 ---
 
@@ -9,7 +8,7 @@ import { ABOUT_GALLERY } from '../data/about.data';
 		<li class="min-h-0">
 			<figure class="relative size-full overflow-hidden rounded-3xl bg-linear-160 from-sky-light to-sky-mid">
 				{src
-					? <Image src={src} alt={caption} width={900} class="absolute inset-0 size-full object-cover" />
+					? <img src={src} alt={caption} loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover" />
 					: <span class="grid size-full place-items-center text-sm font-medium text-ink/60">Tu foto acá</span>}
 				<figcaption class="absolute inset-x-3 bottom-3 rounded-full bg-white/95 px-4 py-2 text-sm font-semibold text-ink">{caption}</figcaption>
 			</figure>

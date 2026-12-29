@@ -5,11 +5,12 @@ import { ABOUT_DATA } from '../data/about.data';
 
 const { title, description, name, specialty, profileImage } = ABOUT_DATA;
 const paragraphs = description.split('\n\n');
+const profile = '/profile/me.webp';
 ---
 
 <div data-about-card class="profile-card relative mx-auto w-full max-w-[36rem] rounded-[clamp(1.4rem,4vw,2.5rem)] bg-white">
 	<div class="desktop-cover">
-		<img src="/profile.png" alt="María Elena Juárez con su ambo azul" width="1254" height="1254"
+		<img src={profile} alt="María Elena Juárez con su ambo azul" width="1254" height="1254"
 			loading="lazy" decoding="async" class="size-full object-cover object-[50%_12%]" />
 	</div>
 

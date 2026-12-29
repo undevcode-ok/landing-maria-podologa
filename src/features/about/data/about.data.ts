@@ -1,16 +1,12 @@
 // Centraliza el contenido editable de la presentación profesional.
 import type { ImageMetadata } from 'astro';
-import fotoUno from '@/assets/about/five.jpeg';
-import fotoDos from '@/assets/about/four.jpeg';
-import fotoTres from '@/assets/about/three.jpeg';
-import fotoCuatro from '@/assets/about/one.jpeg';
 
 // Fotos del carrusel de celular. Con src en null se muestra un espacio reservado.
-export const ABOUT_GALLERY: readonly { caption: string; src: ImageMetadata | null }[] = [
-	{ caption: 'El consultorio', src: fotoUno },
-	{ caption: 'Higiene e instrumental', src: fotoDos },
-	{ caption: 'La atención', src: fotoTres },
-	{ caption: 'Cuidado en detalle', src: fotoCuatro },
+export const ABOUT_GALLERY: readonly { caption: string; src: string | null }[] = [
+	{ caption: 'El consultorio', src: 'about/five.webp' },
+	{ caption: 'Higiene e instrumental', src: 'about/four.webp' },
+	{ caption: 'La atención', src: 'about/three.webp' },
+	{ caption: 'Cuidado en detalle', src: 'about/one.webp' },
 ];
 
 export const ABOUT_DATA = {
@@ -24,7 +20,7 @@ export const ABOUT_DATA = {
 	specialty: 'Técnica en Podología',
 	profileImage: {
 		// Usá null para el logo circular o indicá una fotografía, por ejemplo '/perfil.webp'.
-		src: 'profile.png',
+		src: '/profile/me.webp',
 		// Describe la fotografía para quienes usan lectores de pantalla.
 		alt: 'Retrato de la profesional',
 	},

@@ -1,13 +1,12 @@
 // Centraliza el título de la sección y el contenido de las tarjetas.
-import skinPathologies from '@/assets/skin-pathologies.png?url';
-import nailPathologies from '@/assets/nail-pathologies.png?url';
-import diabeticFoot from '@/assets/diabetic-foot.png?url';
-import customInsoles from '@/assets/custom-insoles.png?url';
 import type { Service } from '../types/service.types';
 
 // Título que aparece encima del carrusel.
 export const SERVICES_TITLE = 'Servicios';
-
+const skinPathologies = '/service/skin-pathologies.webp';
+const nailPathologies = '/service/nail-pathologies.webp';
+const diabeticFoot = '/service/diabetic-foot.webp';
+const customInsoles = '/service/custom-insoles.webp';
 // Agregá o quitá objetos para cambiar la cantidad de servicios.
 // Usá un id único y estable, sin espacios. La numeración sigue el campo order, de menor a mayor.
 // Editá title y description para cambiar los textos de cada tarjeta.

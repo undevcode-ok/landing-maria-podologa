@@ -1,6 +1,7 @@
 ---
 // Define el documento HTML y carga los estilos comunes de las páginas.
 import '@/styles/global.css';
+import { CLINIC_ADDRESS, CONTACT_DETAILS } from '@/lib/constants/contact-details';
 
 interface Props {
 	title: string;
@@ -9,6 +10,30 @@ interface Props {
 }
 
 const { title, description, lang = 'es' } = Astro.props;
+
+// Las direcciones absolutas necesitan «site» en astro.config.mjs; sin él se omiten.
+const url = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const image = Astro.site && new URL('/og.jpg', Astro.site).href;
+
+// Ficha del consultorio para los buscadores. Debe coincidir con la de Google.
+const business = {
+	'@context': 'https://schema.org',
+	'@type': 'Podiatric',
+	name: 'Podóloga María Elena Juárez',
+	description,
+	url,
+	image,
+	telephone: CONTACT_DETAILS.whatsappNumber,
+	address: {
+		'@type': 'PostalAddress',
+		streetAddress: CLINIC_ADDRESS.street,
+		addressLocality: 'Avellaneda',
+		addressRegion: 'Buenos Aires',
+		postalCode: '1870',
+		addressCountry: 'AR',
+	},
+	sameAs: [CONTACT_DETAILS.instagramProfileUrl].filter(Boolean),
+};
 ---
 
 <!doctype html>
@@ -20,6 +45,17 @@ const { title, description, lang = 'es' } = Astro.props;
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		{description && <meta name="description" content={description} />}
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		{url && <link rel="canonical" href={url} />}
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="es_AR" />
+		<meta property="og:title" content={title} />
+		{description && <meta property="og:description" content={description} />}
+		{url && <meta property="og:url" content={url} />}
+		{image && <meta property="og:image" content={image} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<script is:inline type="application/ld+json" set:html={JSON.stringify(business).replace(/</g, '\\u003c')} />
 	</head>
 	<body>
 		<slot />

@@ -1,23 +1,23 @@
 ---
 // Optimiza la fotografía y difumina su entrada hacia el fondo del Hero.
 import { Image } from 'astro:assets';
-import heroFeet from '@/assets/hero-feet.png';
+
+const heroFeet = '/hero/feet.webp';
 ---
 
 <div class="portrait pointer-events-none relative -z-10 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:w-[54%] lg:w-[46%]">
 	<div class="portrait-frame md:contents">
-		<Image
-			src={heroFeet}
-			alt="Persona caminando descalza con pantalón claro, vista desde atrás."
-			format="webp"
-			width={1199}
-			widths={[400, 640, 900, 1199]}
-			sizes="(min-width: 1024px) 46vw, (min-width: 768px) 54vw, 100vw"
-			loading="eager"
-			fetchpriority="high"
-			class="absolute inset-0 size-full object-cover object-[50%_65%] md:object-[20%_bottom]"
-			data-hero-photo
-		/>
+		<img
+            src={heroFeet}
+            alt="Persona caminando descalza con pantalón claro, vista desde atrás."
+            width="1199"
+            height="800"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="absolute inset-0 size-full object-cover object-[50%_65%] md:object-[20%_bottom]"
+            data-hero-photo
+        />
 	</div>
 </div>
 
